@@ -1,7 +1,7 @@
 {
   "name": "letterflock",
   "version": "1.0.0",
-  "description": "The letters of your web page take off like a flock of starlings, write your message in gold, go off as fireworks and fly back home. One script tag, no dependencies.",
+  "description": "LetterFlock by AgentGid. The letters of your web page take off like a flock of starlings, write your message in gold, go off as fireworks and fly back home. One script tag, no dependencies.",
   "main": "dist/letterflock.js",
   "module": "dist/letterflock.mjs",
   "types": "dist/letterflock.d.ts",

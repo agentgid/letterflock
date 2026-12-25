@@ -416,6 +416,13 @@ void main(){
     return fontReady;
   }
 
+  // 32-bit to 16-bit floats, so the graphics card gets the field as is
+  var f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+  function half(v) {
+    f32[0] = v; var b = u32[0], s = b >>> 16 & 0x8000, e = (b >>> 23 & 255) - 112;
+    return e <= 0 ? s : e > 30 ? s | 0x7bff : s | e << 10 | b >>> 13 & 1023;
+  }
+
   // draws the message, measures the distance to its edge everywhere and packs small letters along the strokes
   function layoutText(lines, vw, vh, font) {
     var x = d.createElement('canvas').getContext('2d');
@@ -460,7 +467,7 @@ void main(){
     var img = x.getImageData(0, 0, cw, ch).data, N = cw * ch, i, j, k;
     // exact distance transform (Felzenszwalb), inside and outside
     var INF = 1e12, ins = new Float64Array(N), out = new Float64Array(N);
-    for (i = 0; i < N; i++) { var a = img[i * 4 + 3] / 255; ins[i] = a >= 0.5 ? INF : 0; out[i] = a >= 0.5 ? 0 : INF; }
+    for (i = 0; i < N; i++) { var on = img[i * 4 + 3] > 127; ins[i] = on ? INF : 0; out[i] = on ? 0 : INF; if (i % 100000 === 99999) yield; }
     var M = Math.max(cw, ch), f = new Float64Array(M), dd = new Float64Array(M), v = new Int32Array(M), z = new Float64Array(M + 1);
     function edt(n) {
       var kk = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
@@ -476,8 +483,8 @@ void main(){
     var both = [ins, out];
     for (k = 0; k < 2; k++) {
       var G = both[k];
-      for (i = 0; i < cw; i++) { for (j = 0; j < ch; j++) f[j] = G[j * cw + i]; edt(ch); for (j = 0; j < ch; j++) G[j * cw + i] = dd[j]; if (i % 160 === 159) yield; }
-      for (j = 0; j < ch; j++) { for (i = 0; i < cw; i++) f[i] = G[j * cw + i]; edt(cw); for (i = 0; i < cw; i++) G[j * cw + i] = dd[i]; if (j % 120 === 119) yield; }
+      for (i = 0; i < cw; i++) { for (j = 0; j < ch; j++) f[j] = G[j * cw + i]; edt(ch); for (j = 0; j < ch; j++) G[j * cw + i] = dd[j]; if (i % 40 === 39) yield; }
+      for (j = 0; j < ch; j++) { for (i = 0; i < cw; i++) f[i] = G[j * cw + i]; edt(cw); for (i = 0; i < cw; i++) G[j * cw + i] = dd[i]; if (j % 30 === 29) yield; }
     }
     var sd = new Float32Array(N), area = 0;
     for (i = 0; i < N; i++) {
@@ -485,10 +492,11 @@ void main(){
       sd[i] = (ins[i] > 0 ? Math.sqrt(ins[i]) - 0.5 : -(Math.sqrt(out[i]) - 0.5));
       if (al > 0.02 && al < 0.98) sd[i] = al - 0.5;
       sd[i] /= q; if (sd[i] > 0) area++;
+      if (i % 60000 === 59999) yield;
     }
     yield;
     area /= q * q;
-    var nl = L.length;
+    var nl = L.length, kk;
     function groupAt(px, py) {
       var best = 0, bd = 1e9;
       for (var g = 0; g < groups.length; g++) {
@@ -502,37 +510,54 @@ void main(){
     var gt = 0; groups.forEach(function (G, gi) { if (gi && (G.word !== groups[gi - 1].word)) gt += 0.34; G.delay = gt + rand() * 0.26; });
     var maxX = W + pad * 2;
     function orderOf(px, li) { return nl > 1 ? (li / nl) * 0.62 + (px / maxX) * (1 - 0.62 * (nl - 1) / nl) : px / maxX; }
-    var tex = new Float32Array(N * 4), colG = [];
+    var tex = new Uint16Array(N * 4), colG = [], one = half(1);
     for (i = 0; i < cw; i++) { colG[i] = L.map(function (l) { return groupAt(i / q, (l.y0 + l.y1) / 2); }); }
     for (j = 0; j < ch; j++) {
       var pyy = j / q, li = 0;
       for (k = 1; k < nl; k++) if (pyy > (L[k - 1].y1 + L[k].y0) / 2) li = k;
-      for (i = 0; i < cw; i++) { var o = (j * cw + i) * 4; tex[o] = sd[j * cw + i]; tex[o + 1] = orderOf(i / q, li); tex[o + 2] = groups[colG[i][li]].delay; tex[o + 3] = 1; }
-      if (j % 100 === 99) yield;
+      for (i = 0; i < cw; i++) { var o = (j * cw + i) * 4; tex[o] = half(sd[j * cw + i]); tex[o + 1] = half(orderOf(i / q, li)); tex[o + 2] = half(groups[colG[i][li]].delay); tex[o + 3] = one; }
+      if (j % 20 === 19) yield;
     }
     // smooth copy of the field for directions
-    var sm = new Float32Array(sd), tmp = new Float32Array(N), R = Math.max(1, Math.round(1.6 * q));
+    var sm = new Float32Array(sd), tmp = new Float32Array(N), R = Math.max(1, Math.round(1.6 * q)), acc, row, w1 = 1 / (2 * R + 1);
     for (k = 0; k < 2; k++) {
-      for (j = 0; j < ch; j++) { var acc = 0, row = j * cw; for (i = -R; i <= R; i++) acc += sm[row + Math.min(cw - 1, Math.max(0, i))]; for (i = 0; i < cw; i++) { tmp[row + i] = acc / (2 * R + 1); acc += sm[row + Math.min(cw - 1, i + R + 1)] - sm[row + Math.max(0, i - R)]; } }
-      for (i = 0; i < cw; i++) { acc = 0; for (j = -R; j <= R; j++) acc += tmp[Math.min(ch - 1, Math.max(0, j)) * cw + i]; for (j = 0; j < ch; j++) { sm[j * cw + i] = acc / (2 * R + 1); acc += tmp[Math.min(ch - 1, j + R + 1) * cw + i] - tmp[Math.max(0, j - R) * cw + i]; } }
-      yield;
+      for (j = 0; j < ch; j++) {
+        for (acc = 0, row = j * cw, i = -R; i <= R; i++) acc += sm[row + Math.max(0, i)];
+        for (i = 0; i < cw; i++) { tmp[row + i] = acc * w1; acc += sm[row + Math.min(cw - 1, i + R + 1)] - sm[row + Math.max(0, i - R)]; }
+        if (j % 60 === 59) yield;
+      }
+      for (j = 0; j < ch; j++) {
+        for (row = j * cw, i = 0; i < cw; i++) { for (acc = 0, kk = -R; kk <= R; kk++) acc += tmp[Math.min(ch - 1, Math.max(0, j + kk)) * cw + i]; sm[row + i] = acc * w1; }
+        if (j % 30 === 29) yield;
+      }
     }
     // packing: rows of letters that follow the outline
     var r0 = clamp(Math.sqrt(area * 0.92 / (Math.PI * want)), 1.7, 7);
     var cell = r0 * 0.7, gw = Math.ceil(cw / q / cell) + 1, gh = Math.ceil(ch / q / cell) + 1, grid = new Int32Array(gw * gh).fill(-1);
-    var pts = [], cand = [];
-    for (j = 1; j < ch - 1; j++) for (i = 1; i < cw - 1; i++) {
-      var D = sd[j * cw + i];
-      if (D < r0 * 0.42) continue;
-      var lv = (D - r0 * 0.8) / (r0 * 1.62), e = Math.abs(lv - Math.round(lv));
-      if (D < r0 * 0.8) e = 0.5 + (r0 * 0.8 - D) / r0;
-      cand.push([Math.round(e * 9) * 1e7 + (Math.floor((i + j * 0.35) / 14) * 997 % 9973) * 100 + rand() * 90, i, j]);
+    var pts = [], KEYS = 16 * 9973, count = new Uint32Array(KEYS + 1), c8 = new Uint32Array(257), key = new Uint32Array(N), n = 0;
+    var cand = new Uint32Array(N), rnd = new Uint8Array(N);
+    for (j = 1; j < ch - 1; j++) {
+      for (i = 1; i < cw - 1; i++) {
+        var D = sd[j * cw + i];
+        if (D < r0 * 0.42) continue;
+        var lv = (D - r0 * 0.8) / (r0 * 1.62), e = Math.abs(lv - Math.round(lv));
+        if (D < r0 * 0.8) e = 0.5 + (r0 * 0.8 - D) / r0;
+        key[n] = Math.min(15, Math.round(e * 9)) * 9973 + Math.floor((i + j * 0.35) / 14) * 997 % 9973; count[key[n] + 1]++;
+        rnd[n] = rand() * 256; c8[rnd[n] + 1]++;
+        cand[n++] = j * cw + i;
+      }
+      if (j % 30 === 29) yield;
     }
+    // best places first, stripes of the message in mixed order, random inside a stripe: a two-step radix sort, cut into slices
+    var by = new Uint32Array(n), sorted = new Uint32Array(n);
+    for (k = 0; k < 256; k++) c8[k + 1] += c8[k];
+    for (k = 0; k < KEYS; k++) count[k + 1] += count[k];
+    for (k = 0; k < n; k++) { by[c8[rnd[k]]++] = k; if (k % 60000 === 59999) yield; }
+    for (k = 0; k < n; k++) { sorted[count[key[by[k]]]++] = cand[by[k]]; if (k % 30000 === 29999) yield; }
     yield;
-    cand.sort(function (a, b) { return a[0] - b[0]; });
-    yield;
-    for (k = 0; k < cand.length; k++) {
-      var px = cand[k][1] / q, py = cand[k][2] / q, D2 = sd[cand[k][2] * cw + cand[k][1]];
+    for (k = 0; k < n; k++) {
+      if (k % 3000 === 2999) yield;
+      var ii = sorted[k] % cw, jj = sorted[k] / cw | 0, px = ii / q, py = jj / q, D2 = sd[sorted[k]];
       var rr = Math.min(r0, Math.max(r0 * 0.55, D2 * 1.1)), gx = px / cell | 0, gy = py / cell | 0, ok = true;
       for (var yy = Math.max(0, gy - 3); ok && yy <= Math.min(gh - 1, gy + 3); yy++) for (var xx = Math.max(0, gx - 3); xx <= Math.min(gw - 1, gx + 3); xx++) {
         var h = grid[yy * gw + xx]; if (h < 0) continue;
@@ -541,14 +566,13 @@ void main(){
       }
       if (!ok) continue;
       grid[gy * gw + gx] = pts.length;
-      var ii = cand[k][1], jj = cand[k][2], s2 = Math.max(1, Math.round(q));
+      var s2 = Math.max(1, Math.round(q));
       var gX = sm[jj * cw + Math.min(cw - 1, ii + s2)] - sm[jj * cw + Math.max(0, ii - s2)], gY = sm[Math.min(ch - 1, jj + s2) * cw + ii] - sm[Math.max(0, jj - s2) * cw + ii];
       var ang = Math.hypot(gX, gY) > 0.12 ? Math.atan2(gX, -gY) : 0;          // along the stroke
       if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
       var lix = 0; for (var kk2 = 1; kk2 < nl; kk2++) if (py > (L[kk2 - 1].y1 + L[kk2].y0) / 2) lix = kk2;
       var G2 = groups[colG[ii][lix]];
       pts.push({ x: px, y: py, r: rr, a: ang, o: orderOf(px, lix), g: G2 });
-      if (k % 20000 === 19999) yield;
     }
     pts.forEach(function (p) { p.x += X0; p.y += Y0; });
     return { pts: pts, tex: tex, tw: cw, th: ch, rect: [X0, Y0, cw / q, ch / q], groups: groups, r0: r0 };
@@ -672,13 +696,22 @@ void main(){
   };
   Stage.prototype.texture = function (src, mips, fw, fh) {
     var gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    if (src instanceof Float32Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, fw, fh, 0, gl.RGBA, gl.FLOAT, src);
+    if (!src) gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, fw, fh);
     else { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     ['S', 'T'].forEach(function (m) { gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_WRAP_' + m], gl.CLAMP_TO_EDGE); });
     if (mips) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3); gl.generateMipmap(gl.TEXTURE_2D); }
     return t;
+  };
+  // a big field goes up in strips, one per slice of work
+  Stage.prototype.upload = function* (t, data, fw, fh) {
+    var gl = this.gl;
+    for (var y = 0; y < fh; y += 48) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, fw, Math.min(48, fh - y), gl.RGBA, gl.HALF_FLOAT, data.subarray(y * fw * 4, Math.min(fh, y + 48) * fw * 4));
+      yield;
+    }
   };
   Stage.prototype.letters = function (A, n) {
     var gl = this.gl; this.n = n;
@@ -772,8 +805,8 @@ void main(){
         [130.8, 196, 261.6, 329.6, 392, 493.9].forEach(function (f, i) { tone(T, f, 0.055, 0.35, 3.4, master, 'triangle'); tone(T, f * 1.004, 0.03, 0.5, 3.0); });
         [1046.5, 1318.5, 1568, 1975.5, 2637].forEach(function (f, n) { [1, 2.01, 2.76, 5.4].forEach(function (r, j) { tone(T + n * 0.07, f * r, [0.075, 0.028, 0.02, 0.008][j], 0.004, [2.6, 1.6, 1.1, 0.5][j]); }); });
       },
-      firework: function (t, delay, p, big) {
-        var T = at(t) + delay, out = pan(p), o = tone(T, 120, 0.55 * big, 0.004, 0.42, out);
+      firework: function (t, p, big) {
+        var T = at(t), out = pan(p), o = tone(T, 120, 0.55 * big, 0.004, 0.42, out);
         o.frequency.setValueAtTime(130, T); o.frequency.exponentialRampToValueAtTime(38, T + 0.3);
         hiss(T, 0.5, 'lowpass', 2600, 240, 0.4, env(T, 0.003, 0.42 * big, 0.42), out);
         for (var i = 0; i < 16; i++) { var C = T + 0.22 + rand() * 1.1; hiss(C, 0.03, 'highpass', 3000 + rand() * 3000, 5200, 0.6, env(C, 0.001, 0.05 * rand() + 0.012, 0.03), out); }
@@ -974,7 +1007,9 @@ void main(){
   Show.prototype.compose = function* () {
     var st = this.stage, rand = this.rand, gl = st.gl;
     var Q = this.L = yield* letteringGen(this.lay, this.vw, this.vh, rand, this.want);
-    this.tex.sdf = st.texture(Q.tex, false, Q.tw, Q.th); this.tex.rect = Q.rect; this.tex.px = [1 / Q.tw, 1 / Q.th];
+    var field = st.texture(null, false, Q.tw, Q.th);
+    yield* st.upload(field, Q.tex, Q.tw, Q.th);
+    this.tex.sdf = field; this.tex.rect = Q.rect; this.tex.px = [1 / Q.tw, 1 / Q.th];
     yield;
     var B = this.tgt, A = this.A, i, j, q, k;
     for (i = Q.pts.length - 1; i > 0; i--) { j = rand() * (i + 1) | 0; q = Q.pts[i]; Q.pts[i] = Q.pts[j]; Q.pts[j] = q; }
@@ -1040,7 +1075,7 @@ void main(){
 
   Show.prototype.signature = function () {
       var a = this.creditEl = d.createElement('a');
-      a.href = HOME; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '\u2726 LetterFlock';
+      a.href = HOME; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '\u2726 LetterFlock by AgentGid';
       a.style.cssText = 'all:initial;position:fixed;right:14px;bottom:12px;z-index:2147483647;cursor:pointer;opacity:0;transition:opacity .5s;' +
         'font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.03em;padding:7px 9px;border-radius:7px;color:rgba(255,226,170,.8);background:rgba(255,255,255,.07);';
       d.documentElement.appendChild(a);
@@ -1070,7 +1105,7 @@ void main(){
     if (this.done) return;
     if (this.still && this.mounted) { this.T.burst = this.T.home = Math.min(this.T.burst, this.t); this.T.end = this.T.home + 1.1; return; }
     if (!this.mounted) return this.finish(true);
-    if (this.t < this.T.home) { this.speed = 1; this.T.burst = Math.min(this.T.burst, this.t); this.T.home = this.t + 0.2; this.T.end = this.T.home + 3.6; }
+    if (this.t < this.T.home) { this.bang = 1e9; this.T.burst = Math.min(this.T.burst, this.t); this.T.home = this.t + 0.2; this.T.end = this.T.home + 3.6; }
   };
 
   Show.prototype.step = function (dt) {
@@ -1086,14 +1121,17 @@ void main(){
   };
 
   Show.prototype.cues = function (t) {
-    var T = this.T, S = this.sound, self = this;
+    var T = this.T, S = this.sound;
+    // one bang per character, each scheduled when it is due
+    for (var g = this.L && S && t < T.end - 1 ? this.L.groups : [], b = this.bang || 0; b < g.length && t >= T.burst + g[b].delay; b++)
+      S.firework(T.burst + g[b].delay, (g[b].cx / this.vw * 2 - 1) * 0.8, !b || g[b].word !== g[b - 1].word ? 0.8 : 0.36);
+    this.bang = b;
     var list = [T.lift, T.form + 0.3, T.hold - 0.7, T.burst, T.home + 0.2, 1e9];
     while (t >= list[this.cue]) {
       var c = this.cue++; if (!S) continue;
       if (c === 0) S.wings(T.lift, T.form + 1.6 - T.lift);
       else if (c === 1 && t < T.hold) S.shimmer(list[1], T.hold - list[1]);
       else if (c === 2 && t < T.burst) S.chord(list[2]);
-      else if (c === 3 && this.L) this.L.groups.forEach(function (G, i) { S.firework(T.burst, G.delay, (G.cx / self.vw * 2 - 1) * 0.8, G.word !== (self.L.groups[i - 1] || {}).word ? 0.8 : 0.36); });
       else if (c === 4) { S.wings(T.home, 2.9); S.land(T.home + 0.2, T.end - T.home - 0.5); }
     }
   };

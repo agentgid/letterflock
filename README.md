@@ -1,12 +1,12 @@
 <div align="center">
 
-# ✦ LetterFlock
+# ✦ LetterFlock by AgentGid
 
 **The letters of your web page take off like a flock of starlings,<br>write your message in gold, go off as fireworks, and fly back home.**
 
-<img src="media/hero.gif" width="800" alt="Dusk falls over a web page, its letters fly up and fold like a murmuration, write Happy New Year 2027 in gold, burst into fireworks and land back in place">
+<img src="media/github.webp" width="800" alt="Dusk falls over a GitHub page, its letters fly up and fold like a murmuration, write Happy New Year 2027 in gold, burst into fireworks and land back in place">
 
-One script tag · no dependencies · WebGL2 · 35 KB gzipped with its own font · MIT
+One script tag · no dependencies · WebGL2 · 35 KB gzipped, its own font included · MIT
 
 [**Live demo**](https://agentgid.github.io/letterflock/) · [Try it on any site](https://agentgid.github.io/letterflock/#bookmarklet) · [Add it to your site](#quick-start)
 
@@ -16,7 +16,7 @@ One script tag · no dependencies · WebGL2 · 35 KB gzipped with its own font �
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-uFQXokEnA9qHGWNuuq2WJ28ShnEOGZZvI1h4Ko4bdW0PApdm3HdR2pClnURwPbTK" crossorigin="anonymous"
+        integrity="sha384-8f0cmtBwph5nni0wfNwqFhou90/2E3sxw6x016EKpq35nA90lF4tX+5ERRgaFLBU" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
@@ -26,7 +26,7 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-uFQXokEnA9qHGWNuuq2WJ28ShnEOGZZvI1h4Ko4bdW0PApdm3HdR2pClnURwPbTK" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-8f0cmtBwph5nni0wfNwqFhou90/2E3sxw6x016EKpq35nA90lF4tX+5ERRgaFLBU" crossorigin="anonymous" defer data-when="click"></script>
 
 <button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```
@@ -35,9 +35,7 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 We injected the script into a few public pages on our own machine. Every letter you see is the page's own text in its own font, down to the band that turns around the message: you can read the page in it.
 
-<img src="media/github.gif" width="800" alt="LetterFlock on a GitHub repository page">
-
-<img src="media/sites.gif" width="800" alt="LetterFlock on Hacker News, Wikipedia, MDN and react.dev">
+<img src="media/sites.webp" width="800" alt="LetterFlock on Hacker News, Wikipedia, MDN and react.dev">
 
 <sub>Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia, MDN or React.</sub>
 
@@ -64,7 +62,7 @@ Combine them with spaces: `data-when="midnight konami"`.
 | `data-delay` | `1200` | For `load`: milliseconds to wait. |
 | `data-sound` | on | `off` mutes the click, Konami and word triggers. Load and midnight are always silent. |
 | `data-until` | none | `YYYY-MM-DD`. After this date the script does nothing. |
-| `data-credit` | on | `off` hides the small "✦ LetterFlock" link shown in the corner while the message is up. |
+| `data-credit` | on | `off` hides the small "✦ LetterFlock by AgentGid" link shown in the corner while the message is up. |
 
 ## JavaScript
 
@@ -152,6 +150,7 @@ node scripts/record.mjs https://example.com example.mp4 --text "Happy New Year|2
 
 ## Good to know
 
+- The work of setting up the show is cut into slices of a few milliseconds, so scrolling and animations on the page keep running until it starts.
 - Your text nodes are never modified. During the show LetterFlock adds one `<canvas>`, one `<style>` and the credit link, and removes all three at the end.
 - Visitors with `prefers-reduced-motion` get a calm fade-in of the message instead of the flight. Browsers without the Highlight API or WebGL2, and pages with almost no text, get the same calm version.
 - If a graphics card can't keep up, the show draws fewer pixels in mid-air and goes back to full resolution for the landing.

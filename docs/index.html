@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LetterFlock: your page's own letters say Happy New Year</title>
+<title>LetterFlock by AgentGid: your page's own letters say Happy New Year</title>
 <meta name="description" content="Every letter on the screen takes off like a starling, the flock spells your message, and every letter lands back where it was. One script tag, no dependencies, MIT.">
-<meta property="og:title" content="LetterFlock: your page's own letters say Happy New Year">
+<meta property="og:title" content="LetterFlock by AgentGid: your page's own letters say Happy New Year">
 <meta property="og:description" content="One script tag. The letters of your page take off like a flock of starlings, spell your message and fly back home.">
 <meta property="og:image" content="https://agentgid.github.io/letterflock/og.png">
 <meta property="og:type" content="website">
@@ -32,6 +32,7 @@
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
   .logo { font: italic 900 25px/1 var(--display); color: var(--ink); }
+  .logo a { font: 500 15px/1 var(--sans); color: var(--ink-2); margin-left: 4px; }
   nav { display: flex; gap: 22px; font-size: 15px; }
   nav a { color: var(--ink-2); }
 
@@ -91,7 +92,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">LetterFlock</div>
+    <div class="logo">LetterFlock <a href="https://agentgid.com">by AgentGid</a></div>
     <nav>
       <a href="#embed">Add to your site</a>
       <a href="#how">How it works</a>
@@ -143,7 +144,7 @@
       <tr><td><code>data-veil</code></td><td>How dark the night over the page gets, 0 to 1. Default 0.94.</td></tr>
       <tr><td><code>data-sound</code></td><td><code>off</code> to mute the click, Konami and word triggers. Load and midnight are always silent.</td></tr>
       <tr><td><code>data-until</code></td><td>A date like <code>2027-01-15</code>: after it the script does nothing, so you can forget it on the page.</td></tr>
-      <tr><td><code>data-credit</code></td><td><code>off</code> hides the small LetterFlock link shown in the corner while the message is up.</td></tr>
+      <tr><td><code>data-credit</code></td><td><code>off</code> hides the small LetterFlock by AgentGid link shown in the corner while the message is up.</td></tr>
     </table>
 
     <h3>From JavaScript</h3>
@@ -205,7 +206,7 @@ LetterFlock.<span class="a">play</span>({
 <script>
 (function () {
   var CDN = 'https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js';
-  var SRI = 'sha384-uFQXokEnA9qHGWNuuq2WJ28ShnEOGZZvI1h4Ko4bdW0PApdm3HdR2pClnURwPbTK';
+  var SRI = 'sha384-8f0cmtBwph5nni0wfNwqFhou90/2E3sxw6x016EKpq35nA90lF4tX+5ERRgaFLBU';
   var $ = function (s) { return document.querySelector(s); };
   var msg = $('#msg'), fly = $('#fly'), snd = $('#snd');
   $('#ver').textContent = LetterFlock.version;

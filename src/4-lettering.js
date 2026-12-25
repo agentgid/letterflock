@@ -15,6 +15,13 @@
     return fontReady;
   }
 
+  // 32-bit to 16-bit floats, so the graphics card gets the field as is
+  var f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+  function half(v) {
+    f32[0] = v; var b = u32[0], s = b >>> 16 & 0x8000, e = (b >>> 23 & 255) - 112;
+    return e <= 0 ? s : e > 30 ? s | 0x7bff : s | e << 10 | b >>> 13 & 1023;
+  }
+
   // draws the message, measures the distance to its edge everywhere and packs small letters along the strokes
   function layoutText(lines, vw, vh, font) {
     var x = d.createElement('canvas').getContext('2d');
@@ -59,7 +66,7 @@
     var img = x.getImageData(0, 0, cw, ch).data, N = cw * ch, i, j, k;
     // exact distance transform (Felzenszwalb), inside and outside
     var INF = 1e12, ins = new Float64Array(N), out = new Float64Array(N);
-    for (i = 0; i < N; i++) { var a = img[i * 4 + 3] / 255; ins[i] = a >= 0.5 ? INF : 0; out[i] = a >= 0.5 ? 0 : INF; }
+    for (i = 0; i < N; i++) { var on = img[i * 4 + 3] > 127; ins[i] = on ? INF : 0; out[i] = on ? 0 : INF; if (i % 100000 === 99999) yield; }
     var M = Math.max(cw, ch), f = new Float64Array(M), dd = new Float64Array(M), v = new Int32Array(M), z = new Float64Array(M + 1);
     function edt(n) {
       var kk = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
@@ -75,8 +82,8 @@
     var both = [ins, out];
     for (k = 0; k < 2; k++) {
       var G = both[k];
-      for (i = 0; i < cw; i++) { for (j = 0; j < ch; j++) f[j] = G[j * cw + i]; edt(ch); for (j = 0; j < ch; j++) G[j * cw + i] = dd[j]; if (i % 160 === 159) yield; }
-      for (j = 0; j < ch; j++) { for (i = 0; i < cw; i++) f[i] = G[j * cw + i]; edt(cw); for (i = 0; i < cw; i++) G[j * cw + i] = dd[i]; if (j % 120 === 119) yield; }
+      for (i = 0; i < cw; i++) { for (j = 0; j < ch; j++) f[j] = G[j * cw + i]; edt(ch); for (j = 0; j < ch; j++) G[j * cw + i] = dd[j]; if (i % 40 === 39) yield; }
+      for (j = 0; j < ch; j++) { for (i = 0; i < cw; i++) f[i] = G[j * cw + i]; edt(cw); for (i = 0; i < cw; i++) G[j * cw + i] = dd[i]; if (j % 30 === 29) yield; }
     }
     var sd = new Float32Array(N), area = 0;
     for (i = 0; i < N; i++) {
@@ -84,10 +91,11 @@
       sd[i] = (ins[i] > 0 ? Math.sqrt(ins[i]) - 0.5 : -(Math.sqrt(out[i]) - 0.5));
       if (al > 0.02 && al < 0.98) sd[i] = al - 0.5;
       sd[i] /= q; if (sd[i] > 0) area++;
+      if (i % 60000 === 59999) yield;
     }
     yield;
     area /= q * q;
-    var nl = L.length;
+    var nl = L.length, kk;
     function groupAt(px, py) {
       var best = 0, bd = 1e9;
       for (var g = 0; g < groups.length; g++) {
@@ -101,37 +109,54 @@
     var gt = 0; groups.forEach(function (G, gi) { if (gi && (G.word !== groups[gi - 1].word)) gt += 0.34; G.delay = gt + rand() * 0.26; });
     var maxX = W + pad * 2;
     function orderOf(px, li) { return nl > 1 ? (li / nl) * 0.62 + (px / maxX) * (1 - 0.62 * (nl - 1) / nl) : px / maxX; }
-    var tex = new Float32Array(N * 4), colG = [];
+    var tex = new Uint16Array(N * 4), colG = [], one = half(1);
     for (i = 0; i < cw; i++) { colG[i] = L.map(function (l) { return groupAt(i / q, (l.y0 + l.y1) / 2); }); }
     for (j = 0; j < ch; j++) {
       var pyy = j / q, li = 0;
       for (k = 1; k < nl; k++) if (pyy > (L[k - 1].y1 + L[k].y0) / 2) li = k;
-      for (i = 0; i < cw; i++) { var o = (j * cw + i) * 4; tex[o] = sd[j * cw + i]; tex[o + 1] = orderOf(i / q, li); tex[o + 2] = groups[colG[i][li]].delay; tex[o + 3] = 1; }
-      if (j % 100 === 99) yield;
+      for (i = 0; i < cw; i++) { var o = (j * cw + i) * 4; tex[o] = half(sd[j * cw + i]); tex[o + 1] = half(orderOf(i / q, li)); tex[o + 2] = half(groups[colG[i][li]].delay); tex[o + 3] = one; }
+      if (j % 20 === 19) yield;
     }
     // smooth copy of the field for directions
-    var sm = new Float32Array(sd), tmp = new Float32Array(N), R = Math.max(1, Math.round(1.6 * q));
+    var sm = new Float32Array(sd), tmp = new Float32Array(N), R = Math.max(1, Math.round(1.6 * q)), acc, row, w1 = 1 / (2 * R + 1);
     for (k = 0; k < 2; k++) {
-      for (j = 0; j < ch; j++) { var acc = 0, row = j * cw; for (i = -R; i <= R; i++) acc += sm[row + Math.min(cw - 1, Math.max(0, i))]; for (i = 0; i < cw; i++) { tmp[row + i] = acc / (2 * R + 1); acc += sm[row + Math.min(cw - 1, i + R + 1)] - sm[row + Math.max(0, i - R)]; } }
-      for (i = 0; i < cw; i++) { acc = 0; for (j = -R; j <= R; j++) acc += tmp[Math.min(ch - 1, Math.max(0, j)) * cw + i]; for (j = 0; j < ch; j++) { sm[j * cw + i] = acc / (2 * R + 1); acc += tmp[Math.min(ch - 1, j + R + 1) * cw + i] - tmp[Math.max(0, j - R) * cw + i]; } }
-      yield;
+      for (j = 0; j < ch; j++) {
+        for (acc = 0, row = j * cw, i = -R; i <= R; i++) acc += sm[row + Math.max(0, i)];
+        for (i = 0; i < cw; i++) { tmp[row + i] = acc * w1; acc += sm[row + Math.min(cw - 1, i + R + 1)] - sm[row + Math.max(0, i - R)]; }
+        if (j % 60 === 59) yield;
+      }
+      for (j = 0; j < ch; j++) {
+        for (row = j * cw, i = 0; i < cw; i++) { for (acc = 0, kk = -R; kk <= R; kk++) acc += tmp[Math.min(ch - 1, Math.max(0, j + kk)) * cw + i]; sm[row + i] = acc * w1; }
+        if (j % 30 === 29) yield;
+      }
     }
     // packing: rows of letters that follow the outline
     var r0 = clamp(Math.sqrt(area * 0.92 / (Math.PI * want)), 1.7, 7);
     var cell = r0 * 0.7, gw = Math.ceil(cw / q / cell) + 1, gh = Math.ceil(ch / q / cell) + 1, grid = new Int32Array(gw * gh).fill(-1);
-    var pts = [], cand = [];
-    for (j = 1; j < ch - 1; j++) for (i = 1; i < cw - 1; i++) {
-      var D = sd[j * cw + i];
-      if (D < r0 * 0.42) continue;
-      var lv = (D - r0 * 0.8) / (r0 * 1.62), e = Math.abs(lv - Math.round(lv));
-      if (D < r0 * 0.8) e = 0.5 + (r0 * 0.8 - D) / r0;
-      cand.push([Math.round(e * 9) * 1e7 + (Math.floor((i + j * 0.35) / 14) * 997 % 9973) * 100 + rand() * 90, i, j]);
+    var pts = [], KEYS = 16 * 9973, count = new Uint32Array(KEYS + 1), c8 = new Uint32Array(257), key = new Uint32Array(N), n = 0;
+    var cand = new Uint32Array(N), rnd = new Uint8Array(N);
+    for (j = 1; j < ch - 1; j++) {
+      for (i = 1; i < cw - 1; i++) {
+        var D = sd[j * cw + i];
+        if (D < r0 * 0.42) continue;
+        var lv = (D - r0 * 0.8) / (r0 * 1.62), e = Math.abs(lv - Math.round(lv));
+        if (D < r0 * 0.8) e = 0.5 + (r0 * 0.8 - D) / r0;
+        key[n] = Math.min(15, Math.round(e * 9)) * 9973 + Math.floor((i + j * 0.35) / 14) * 997 % 9973; count[key[n] + 1]++;
+        rnd[n] = rand() * 256; c8[rnd[n] + 1]++;
+        cand[n++] = j * cw + i;
+      }
+      if (j % 30 === 29) yield;
     }
+    // best places first, stripes of the message in mixed order, random inside a stripe: a two-step radix sort, cut into slices
+    var by = new Uint32Array(n), sorted = new Uint32Array(n);
+    for (k = 0; k < 256; k++) c8[k + 1] += c8[k];
+    for (k = 0; k < KEYS; k++) count[k + 1] += count[k];
+    for (k = 0; k < n; k++) { by[c8[rnd[k]]++] = k; if (k % 60000 === 59999) yield; }
+    for (k = 0; k < n; k++) { sorted[count[key[by[k]]]++] = cand[by[k]]; if (k % 30000 === 29999) yield; }
     yield;
-    cand.sort(function (a, b) { return a[0] - b[0]; });
-    yield;
-    for (k = 0; k < cand.length; k++) {
-      var px = cand[k][1] / q, py = cand[k][2] / q, D2 = sd[cand[k][2] * cw + cand[k][1]];
+    for (k = 0; k < n; k++) {
+      if (k % 3000 === 2999) yield;
+      var ii = sorted[k] % cw, jj = sorted[k] / cw | 0, px = ii / q, py = jj / q, D2 = sd[sorted[k]];
       var rr = Math.min(r0, Math.max(r0 * 0.55, D2 * 1.1)), gx = px / cell | 0, gy = py / cell | 0, ok = true;
       for (var yy = Math.max(0, gy - 3); ok && yy <= Math.min(gh - 1, gy + 3); yy++) for (var xx = Math.max(0, gx - 3); xx <= Math.min(gw - 1, gx + 3); xx++) {
         var h = grid[yy * gw + xx]; if (h < 0) continue;
@@ -140,14 +165,13 @@
       }
       if (!ok) continue;
       grid[gy * gw + gx] = pts.length;
-      var ii = cand[k][1], jj = cand[k][2], s2 = Math.max(1, Math.round(q));
+      var s2 = Math.max(1, Math.round(q));
       var gX = sm[jj * cw + Math.min(cw - 1, ii + s2)] - sm[jj * cw + Math.max(0, ii - s2)], gY = sm[Math.min(ch - 1, jj + s2) * cw + ii] - sm[Math.max(0, jj - s2) * cw + ii];
       var ang = Math.hypot(gX, gY) > 0.12 ? Math.atan2(gX, -gY) : 0;          // along the stroke
       if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
       var lix = 0; for (var kk2 = 1; kk2 < nl; kk2++) if (py > (L[kk2 - 1].y1 + L[kk2].y0) / 2) lix = kk2;
       var G2 = groups[colG[ii][lix]];
       pts.push({ x: px, y: py, r: rr, a: ang, o: orderOf(px, lix), g: G2 });
-      if (k % 20000 === 19999) yield;
     }
     pts.forEach(function (p) { p.x += X0; p.y += Y0; });
     return { pts: pts, tex: tex, tw: cw, th: ch, rect: [X0, Y0, cw / q, ch / q], groups: groups, r0: r0 };

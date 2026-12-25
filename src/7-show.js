@@ -183,7 +183,9 @@
   Show.prototype.compose = function* () {
     var st = this.stage, rand = this.rand, gl = st.gl;
     var Q = this.L = yield* letteringGen(this.lay, this.vw, this.vh, rand, this.want);
-    this.tex.sdf = st.texture(Q.tex, false, Q.tw, Q.th); this.tex.rect = Q.rect; this.tex.px = [1 / Q.tw, 1 / Q.th];
+    var field = st.texture(null, false, Q.tw, Q.th);
+    yield* st.upload(field, Q.tex, Q.tw, Q.th);
+    this.tex.sdf = field; this.tex.rect = Q.rect; this.tex.px = [1 / Q.tw, 1 / Q.th];
     yield;
     var B = this.tgt, A = this.A, i, j, q, k;
     for (i = Q.pts.length - 1; i > 0; i--) { j = rand() * (i + 1) | 0; q = Q.pts[i]; Q.pts[i] = Q.pts[j]; Q.pts[j] = q; }
@@ -249,7 +251,7 @@
 
   Show.prototype.signature = function () {
       var a = this.creditEl = d.createElement('a');
-      a.href = HOME; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '\u2726 LetterFlock';
+      a.href = HOME; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '\u2726 LetterFlock by AgentGid';
       a.style.cssText = 'all:initial;position:fixed;right:14px;bottom:12px;z-index:2147483647;cursor:pointer;opacity:0;transition:opacity .5s;' +
         'font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.03em;padding:7px 9px;border-radius:7px;color:rgba(255,226,170,.8);background:rgba(255,255,255,.07);';
       d.documentElement.appendChild(a);
@@ -279,7 +281,7 @@
     if (this.done) return;
     if (this.still && this.mounted) { this.T.burst = this.T.home = Math.min(this.T.burst, this.t); this.T.end = this.T.home + 1.1; return; }
     if (!this.mounted) return this.finish(true);
-    if (this.t < this.T.home) { this.speed = 1; this.T.burst = Math.min(this.T.burst, this.t); this.T.home = this.t + 0.2; this.T.end = this.T.home + 3.6; }
+    if (this.t < this.T.home) { this.bang = 1e9; this.T.burst = Math.min(this.T.burst, this.t); this.T.home = this.t + 0.2; this.T.end = this.T.home + 3.6; }
   };
 
   Show.prototype.step = function (dt) {
@@ -295,14 +297,17 @@
   };
 
   Show.prototype.cues = function (t) {
-    var T = this.T, S = this.sound, self = this;
+    var T = this.T, S = this.sound;
+    // one bang per character, each scheduled when it is due
+    for (var g = this.L && S && t < T.end - 1 ? this.L.groups : [], b = this.bang || 0; b < g.length && t >= T.burst + g[b].delay; b++)
+      S.firework(T.burst + g[b].delay, (g[b].cx / this.vw * 2 - 1) * 0.8, !b || g[b].word !== g[b - 1].word ? 0.8 : 0.36);
+    this.bang = b;
     var list = [T.lift, T.form + 0.3, T.hold - 0.7, T.burst, T.home + 0.2, 1e9];
     while (t >= list[this.cue]) {
       var c = this.cue++; if (!S) continue;
       if (c === 0) S.wings(T.lift, T.form + 1.6 - T.lift);
       else if (c === 1 && t < T.hold) S.shimmer(list[1], T.hold - list[1]);
       else if (c === 2 && t < T.burst) S.chord(list[2]);
-      else if (c === 3 && this.L) this.L.groups.forEach(function (G, i) { S.firework(T.burst, G.delay, (G.cx / self.vw * 2 - 1) * 0.8, G.word !== (self.L.groups[i - 1] || {}).word ? 0.8 : 0.36); });
       else if (c === 4) { S.wings(T.home, 2.9); S.land(T.home + 0.2, T.end - T.home - 0.5); }
     }
   };

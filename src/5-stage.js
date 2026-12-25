@@ -116,13 +116,22 @@
   };
   Stage.prototype.texture = function (src, mips, fw, fh) {
     var gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    if (src instanceof Float32Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, fw, fh, 0, gl.RGBA, gl.FLOAT, src);
+    if (!src) gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, fw, fh);
     else { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     ['S', 'T'].forEach(function (m) { gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_WRAP_' + m], gl.CLAMP_TO_EDGE); });
     if (mips) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3); gl.generateMipmap(gl.TEXTURE_2D); }
     return t;
+  };
+  // a big field goes up in strips, one per slice of work
+  Stage.prototype.upload = function* (t, data, fw, fh) {
+    var gl = this.gl;
+    for (var y = 0; y < fh; y += 48) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, fw, Math.min(48, fh - y), gl.RGBA, gl.HALF_FLOAT, data.subarray(y * fw * 4, Math.min(fh, y + 48) * fw * 4));
+      yield;
+    }
   };
   Stage.prototype.letters = function (A, n) {
     var gl = this.gl; this.n = n;
