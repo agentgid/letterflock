@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile Party: a New Year party in your friend's profile</title>
+<meta name="description" content="Put in a screenshot of your friend's profile. The photos grow legs, the letters dance, and you get a New Year video to send. Everything happens in your browser.">
+<meta name="robots" content="noindex">
+<style>
+  @font-face { font-family: "LF Display"; src: url("../lf-display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+  @font-face { font-family: "LF Cyrl"; src: url("../fonts/lf-cyrl.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+  @font-face { font-family: "LF Arab"; src: url("../fonts/lf-arab.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "LF Deva"; src: url("../fonts/lf-deva.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+  :root {
+    --night: #21104b; --deep: #170a38; --panel: #2e1a63; --line: #55409a;
+    --text: #f4efff; --soft: #c9bdec; --gold: #ffd98a; --red: #e52a4b; --red-2: #c4173a; --ink: #17132e;
+    --display: "LF Display", "LF Cyrl", Georgia, serif; --slant: italic; --lead: 1.02;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  }
+  :lang(ar) { --display: "LF Arab", "LF Display", serif; --slant: normal; --lead: 1.3; }
+  :lang(hi) { --display: "LF Deva", "LF Display", serif; --slant: normal; --lead: 1.28; }
+  :lang(zh), :lang(ja) { --display: var(--sans); --slant: normal; --lead: 1.22; }
+  * { box-sizing: border-box; }
+  html { background: var(--night); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  html, body { overflow-x: clip; }
+  body { margin: 0; font: 17px/1.55 var(--sans); color: var(--text); }
+  .scene { position: relative; min-height: max(100vh, 700px); min-height: max(100dvh, 700px); display: flex; flex-direction: column; overflow-x: clip; }
+  a { color: var(--gold); } button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .floor { position: absolute; left: 0; bottom: 0; width: 100%; height: 168px; z-index: 0; pointer-events: none; }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .logo { font: italic 900 25px/1 "LF Display", Georgia, serif; color: var(--gold); direction: ltr; }
+  .logo { white-space: nowrap; } .logo a { font: 500 15px/1 var(--sans); color: var(--soft); text-decoration: none; margin-left: 5px; } .logo a:hover { text-decoration: underline; }
+  select { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 0 84px; align-items: center; flex: 1; }
+  .side { padding-bottom: 176px; position: relative; z-index: 1; }
+  h1 { font: var(--slant) 900 clamp(40px, 5vw, 66px)/var(--lead) var(--display); color: var(--gold); margin: 0 0 26px; text-wrap: balance; }
+  :lang(ru) h1, :lang(uk) h1, :lang(de) h1 { font-size: clamp(36px, 4.6vw, 60px); }
+  :lang(zh) h1, :lang(ja) h1 { font-size: clamp(34px, 4.4vw, 56px); font-weight: 800; }
+  .lead { font-size: 18.5px; color: var(--text); max-width: 34em; margin: 0 0 26px; }
+  .big { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 12px 30px; border: 0; border-radius: 16px; background: var(--red); color: #fff; font-weight: 700; font-size: 20px; cursor: pointer; box-shadow: 0 5px 0 #8d0f2b; }
+  .big:hover { background: #f03a5a; } .big:active { transform: translateY(4px); box-shadow: 0 1px 0 #8d0f2b; }
+  .big[disabled] { background: #6b5aa6; box-shadow: 0 5px 0 #4a3b80; cursor: default; color: #ded5fa; }
+  .quiet { background: none; border: 0; padding: 8px 0; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: start; }
+  .hint { color: var(--soft); margin: 12px 0 0; }
+  .safe { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; color: var(--text); } .safe svg { flex: none; width: 22px; height: 22px; margin-top: 2px; }
+  .how { background: var(--deep); padding: 34px 0 30px; }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 40px; }
+  ol li { counter-increment: n; display: flex; gap: 14px; } ol li::before { content: counter(n); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--ink); font: 700 15px/26px var(--sans); text-align: center; }
+
+  form { display: grid; gap: 16px; max-width: 460px; }
+  label { display: grid; gap: 6px; font-weight: 600; } label span { color: var(--soft); font-weight: 500; font-size: 16px; }
+  input[type=text] { width: 100%; background: #fff; color: var(--ink); border: 0; border-radius: 12px; padding: 13px 16px; font-size: 19px; font-weight: 600; }
+  form select { width: 100%; height: 55px; padding: 12px; font-size: 17px; } form input[type=text] { height: 55px; }
+  .two { display: grid; align-items: end; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
+  .msg { margin: 0; min-height: 1.6em; color: var(--gold); }
+  .bar { height: 14px; border-radius: 9px; background: var(--deep); overflow: hidden; border: 1px solid var(--line); } .bar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 9px; transition: width .2s; }
+  .out { display: grid; gap: 12px; } [hidden] { display: none !important; }
+
+  /* the screen is one of the guests: arms, legs and a hat */
+  .guest { position: relative; justify-self: center; width: min(100%, calc((100vh - 262px) * .5625)); min-width: 250px; margin: 40px auto 140px; }
+  .stagebox { align-self: end; }
+  .guest.wide { width: 100%; min-width: 0; }
+  .screen { position: relative; z-index: 2; padding: 8px; border-radius: 26px; background: #fff; }
+  .screen video, .screen canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; }
+  .wide .screen video, .wide .screen canvas { aspect-ratio: 16 / 9; } .screen canvas.pick { cursor: crosshair; }
+  .limbs { position: absolute; z-index: 1; left: -26%; top: -8%; width: 152%; height: 131%; overflow: visible; pointer-events: none; }
+  .hat { position: absolute; z-index: 3; width: 46%; left: 27%; top: 0; transform: translateY(-84%) rotate(-7deg); transform-origin: 50% 100%; pointer-events: none; }
+  .wide .limbs, .wide .hat { display: none; }
+  .drag .screen { outline: 6px dashed var(--gold); outline-offset: 6px; }
+  @keyframes bob { 50% { transform: translateY(5px); } } @keyframes wave { 50% { transform: rotate(-9deg); } } @keyframes wave2 { 50% { transform: rotate(9deg); } }
+  .live .limbs .l, .live .limbs .r { transform-box: fill-box; animation: wave 1.017s ease-in-out infinite; } .live .limbs .l { transform-origin: 100% 60%; } .live .limbs .r { transform-origin: 0 60%; animation-name: wave2; }
+  .live .screen, .live .hat { animation: bob .508s ease-in-out infinite; } .live .hat { animation: none; }
+  footer { background: var(--deep); padding: 0 0 26px; color: var(--soft); font-size: 15px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 26px; justify-content: space-between; }
+
+  .ghost { background: none; box-shadow: inset 0 0 0 2px var(--line); color: var(--text); } .ghost:hover { background: var(--panel); } .ghost:active { transform: none; box-shadow: inset 0 0 0 2px var(--line); }
+  @media (pointer: coarse) { .mouse { display: none; } }
+  @media (max-width: 860px) {
+    .wrap { padding: 0 20px; } header { padding: 14px 0; } #ui { width: 112px; padding: 8px 6px; } .logo { font-size: 22px; } .logo a { font-size: 14px; } .scene { min-height: 0; }
+    main { grid-template-columns: minmax(0, 1fr); } .side { padding-bottom: 0; } .big { width: 100%; } .lead { font-size: 17.5px; }
+    .stagebox { position: relative; margin: 0 -20px; } .floor { height: 150px; } .guest { width: min(66vw, 330px); min-width: 0; margin: 78px auto 122px; }
+    .busy .side { order: 2; padding: 22px 0 36px; } .busy .guest { margin-top: 48px; width: min(70vw, 360px); } .busy .guest.wide { width: calc(100% - 40px); margin-bottom: 40px; }
+    ol { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .live * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="scene">
+<div class="wrap"><header><div class="logo">Profile Party <a href="https://agentgid.com">by AgentGid</a></div><select id="ui" aria-label="Language"></select></header></div>
+<main class="wrap" id="main">
+  <section class="side">
+    <div id="intro">
+      <h1 data-t="h"></h1>
+      <p class="lead" data-t="lead"></p>
+      <button class="big" id="pick" type="button" data-t="pick"></button>
+      <p class="hint"><span class="mouse"><span data-t="hint"></span><br></span><button class="quiet" id="demo" type="button" data-t="demo"></button></p>
+      <p class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="safe"></span></p>
+    </div>
+    <form id="form" hidden autocomplete="off">
+      <p class="msg" id="msg" role="status"></p>
+      <label><span data-t="name"></span><input type="text" id="name" maxlength="24" enterkeyhint="go"></label>
+      <div class="two"><label><span data-t="from"></span><input type="text" id="from" maxlength="24" enterkeyhint="go"></label><label><span data-t="greet"></span><select id="lang"></select></label></div>
+      <button class="big" id="start" type="submit"></button>
+      <div class="out" id="out" hidden>
+        <p class="msg" id="state" role="status"></p><div class="bar" id="barbox"><i id="bar"></i></div>
+        <div class="row" id="ready" hidden><button class="big" id="send" type="button" data-t="send"></button><button class="big" id="save" type="button" data-t="save"></button></div>
+      </div>
+      <div class="row"><button class="quiet" id="other" type="button" data-t="other"></button></div>
+      <p class="safe" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="safe"></span></p>
+    </form>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
+  <section class="stagebox"><canvas class="floor" aria-hidden="true"></canvas><div class="guest live" id="guest">
+    <svg class="limbs" viewBox="0 0 152 233" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g class="l"><path d="M30 104C8 116 4 92 9 68" stroke="#fff" stroke-width="9.5"/><path d="M30 104C8 116 4 92 9 68" stroke="#17132e" stroke-width="6"/><circle cx="9" cy="64" r="7.2" fill="#fff" stroke="#17132e" stroke-width="2"/></g>
+        <g class="r"><path d="M122 104C144 116 148 92 143 68" stroke="#fff" stroke-width="9.5"/><path d="M122 104C144 116 148 92 143 68" stroke="#17132e" stroke-width="6"/><circle cx="143" cy="64" r="7.2" fill="#fff" stroke="#17132e" stroke-width="2"/></g>
+        <path d="M60 186C57 200 57 210 58 222M92 186C95 200 95 210 94 222" stroke="#fff" stroke-width="9.5"/><path d="M53 223h9M90 223h9" stroke="#fff" stroke-width="15"/>
+        <path d="M60 186C57 200 57 210 58 222M92 186C95 200 95 210 94 222" stroke="#17132e" stroke-width="6"/><path d="M53 223h9M90 223h9" stroke="#19c37d" stroke-width="11"/>
+      </g>
+    </svg>
+    <svg class="hat" viewBox="-66 -104 162 118" aria-hidden="true"><path d="M-50-8Q-30-95 25-95Q75-90 80-35Q50-62 50-8Z" fill="#e8203f" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><rect x="-58" y="-20" width="116" height="27" rx="13" fill="#fff"/><circle cx="82" cy="-28" r="16" fill="#fff"/></svg>
+    <div class="screen"><video id="video" src="../media/profile-party-demo.mp4" poster="../media/profile-party-demo.jpg" autoplay muted loop playsinline></video><canvas id="cv" hidden></canvas></div>
+  </div></section>
+</main>
+</div>
+<section class="how"><div class="wrap"><ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol></div></section>
+<footer><div class="wrap"><span data-t="foot"></span><a href="https://github.com/agentgid/letterflock" data-t="code"></a></div></footer>
+<script src="i18n.js"></script>
+<script src="party.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BASE = '', FONTS = '../fonts/', P = ProfileParty, T = window.PP_TEXT, $ = function (id) { return document.getElementById(id); };
+  var NAMES = { en: 'English', zh: '中文', es: 'Español', hi: 'हिन्दी', ar: 'العربية', pt: 'Português', fr: 'Français', de: 'Deutsch', ja: '日本語', ru: 'Русский', uk: 'Українська' };
+  var ui, image = null, avatar = null, found = null, show = null, ac = null, blob = null, job = 0, codec, touched = false, isDemo = false, stateKey = '', startKey = 'start';
+
+  /* ---- language */
+  Object.keys(NAMES).forEach(function (k) { [$('ui'), $('lang')].forEach(function (s) { var o = document.createElement('option'); o.value = k; o.textContent = NAMES[k]; s.appendChild(o); }); });
+  function speak(k) {
+    ui = T[k] ? k : 'en'; document.documentElement.lang = ui; document.documentElement.dir = ui === 'ar' ? 'rtl' : 'ltr'; $('ui').value = ui; if (!touched) $('lang').value = ui;
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T[ui][e.dataset.t]; }); say('msg', $('msg').dataset.k); say('state', stateKey); $('start').textContent = T[ui][startKey];
+  }
+  function say(id, k) { $(id).dataset.k = k || ''; if (id === 'state') stateKey = k || ''; $(id).textContent = k ? T[ui][k] : ''; }
+  $('ui').onchange = function () { speak(this.value); }; $('lang').onchange = function () { touched = true; stale(); };
+  var asked = new URLSearchParams(location.search).get('lang'); speak(P.pickLang(asked || 'visitor').split('-')[0]);
+
+  /* ---- the picture */
+  $('pick').onclick = $('other').onclick = function () { $('file').value = ''; $('file').click(); };
+  $('file').onchange = function () { if (this.files[0]) load(this.files[0]); };
+  document.addEventListener('paste', function (e) { var f = Array.from(e.clipboardData && e.clipboardData.files || []).filter(function (f) { return /^image\//.test(f.type); })[0]; if (f) { e.preventDefault(); load(f); } });
+  ['dragenter', 'dragover'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); $('guest').classList.add('drag'); }); });
+  document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) $('guest').classList.remove('drag'); });
+  document.addEventListener('drop', function (e) { e.preventDefault(); $('guest').classList.remove('drag'); var f = e.dataTransfer.files[0]; if (f) load(f); });
+  $('demo').onclick = function () { var b = $('demo'); b.disabled = true; (window.PP_BISCUIT ? Promise.resolve() : P.script(BASE + 'biscuit.js')).then(function () { b.disabled = false; var s = atob(window.PP_BISCUIT), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return load(new Blob([u], { type: 'image/jpeg' }), 'Biscuit'); }); };
+
+  function load(file, name) {
+    halt(); forget(); isDemo = !!name;
+    return createImageBitmap(file).then(function (bmp) {
+      image = P.frame(bmp); $('intro').hidden = true; $('form').hidden = false; $('main').classList.add('busy'); say('msg', 'busy'); $('video').pause(); $('video').hidden = true; $('cv').hidden = false; $('guest').classList.remove('live'); $('guest').classList.toggle('wide', image.width > image.height);
+      if (name) $('name').value = name; else if ($('name').value === 'Biscuit') $('name').value = ''; plain(); scrollTo(0, 0);
+      return new Promise(function (r) { setTimeout(r, 40); });
+    }).then(function () { found = P.cut(image); avatar = null; say('msg', found.avatar ? 'face' : 'noface'); picking(); if (!name && matchMedia('(pointer: fine)').matches) $('name').focus(); },
+      function () { say('msg', 'badimg'); $('intro').hidden = true; $('form').hidden = false; });
+  }
+  function plain() { var c = $('cv'); c.width = image.width; c.height = image.height; c.getContext('2d').drawImage(image, 0, 0); }
+  function picking() {
+    plain(); $('cv').classList.add('pick'); var a = avatar || found && found.avatar, c = $('cv'), x = c.getContext('2d'); if (!a) return;
+    x.save(); x.beginPath(); x.rect(0, 0, c.width, c.height); x.moveTo(a.x + a.r + 10, a.y); x.arc(a.x, a.y, a.r + 10, 0, 2 * Math.PI, true); x.fillStyle = 'rgba(33,16,75,.62)'; x.fill('evenodd'); x.lineWidth = 12; x.strokeStyle = '#ffd98a'; x.setLineDash([26, 16]); x.beginPath(); x.arc(a.x, a.y, a.r + 14, 0, 7); x.stroke(); x.restore();
+  }
+  $('cv').onclick = function (e) {
+    if (!image || show || !$('cv').classList.contains('pick')) return; var b = this.getBoundingClientRect(), X = (e.clientX - b.left) / b.width * image.width, Y = (e.clientY - b.top) / b.height * image.height, r = (found && found.avatar ? found.avatar.r : image.width * (image.width > image.height ? 0.045 : 0.125));
+    var near = (found && found.big || []).filter(function (t) { return t.kind !== 'tile' && X > t.x && X < t.x + t.w && Y > t.y && Y < t.y + t.h; })[0];
+    avatar = near ? { x: near.x + near.w / 2, y: near.y + near.h / 2, r: near.w / 2 } : { x: X, y: Y, r: r }; avatar.r = Math.min(avatar.r, avatar.x, avatar.y, image.width - avatar.x, image.height - avatar.y); if (avatar.r < 20) avatar = null; say('msg', 'face'); stale(); picking();
+  };
+
+  /* ---- the party */
+  function options() { return { image: image, avatar: avatar, name: $('name').value.trim(), from: $('from').value.trim(), lang: $('lang').value, fonts: FONTS, seed: 7, canvas: $('cv') }; }
+  function halt() { if (show) { var s = show; show = null; s.stop(); } $('guest').classList.remove('live'); setStart('start'); }
+  function setStart(k) { startKey = k; $('start').textContent = T[ui][k]; $('start').classList.toggle('ghost', k === 'again'); }
+  function forget() { job++; blob = null; $('out').hidden = true; $('ready').hidden = true; say('state', ''); }
+  function stale() { if (blob || !$('out').hidden) { halt(); forget(); if (image) picking(); } }
+  $('name').oninput = $('from').oninput = stale;
+
+  $('form').onsubmit = function (e) {
+    e.preventDefault(); if (!image) return; if (show) { halt(); if (!blob) film(); else plain(); return; }
+    if (document.activeElement) document.activeElement.blur();
+    var o = options(), AC = window.AudioContext || window.webkitAudioContext; if (!ac && AC) ac = new AC(); if (ac && ac.state !== 'running') ac.resume(); say('msg', ''); $('cv').classList.remove('pick'); setStart('stop'); $('guest').classList.add('live');
+    var token = show = { stop: function () { token.off = true; } }, me = job;
+    Promise.all([P.codecs(image.width, image.height), P.voices(o.lang, BASE)]).then(function (r) {
+      if (token.off) return; codec = r[0]; o.voices = r[1]; o.record = !blob && !codec && !!P.mime() && !!ac; var run = P.live(o, ac); show = run;
+      if (innerWidth <= 860) $('guest').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      run.done.then(function (r) { if (show !== run) return; show = null; $('guest').classList.remove('live'); setStart('again'); if (r instanceof Blob) finish(r); else if (r && !blob && me === job) film(); });
+    });
+  };
+  function film() {
+    var me = ++job, o = options(); $('out').hidden = false; $('ready').hidden = true; $('barbox').hidden = false; $('bar').style.width = '0'; say('state', 'making'); setStart('again');
+    (codec === undefined ? P.codecs(image.width, image.height).then(function (c) { codec = c; }) : Promise.resolve()).then(function () { return P.voices(o.lang, BASE); }).then(function (v) {
+      if (me !== job) return; if (!codec) { say('state', 'badvid'); $('barbox').hidden = true; return; } o.voices = v;
+      return P.render(o, codec, BASE, function (k) { if (me === job) $('bar').style.width = Math.round(k * 100) + '%'; }, function () { return me !== job; }).then(function (b) { if (b && me === job) finish(b); });
+    }).catch(function (e) { if (me === job) { console.error(e); say('state', 'badvid'); $('barbox').hidden = true; } });
+  }
+  function fileName(b) { var n = $('name').value.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''); return 'happy-new-year' + (n ? '-' + n : '') + (/webm/.test(b.type) ? '.webm' : '.mp4'); }
+  function finish(b) {
+    blob = b; $('out').hidden = false; $('barbox').hidden = true; $('ready').hidden = false; say('state', 'ready'); setStart('again');
+    var ok = false; try { ok = !!(navigator.canShare && navigator.canShare({ files: [new File([b], fileName(b), { type: b.type })] })); } catch (e) {} $('send').hidden = !ok; $('ready').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  $('send').onclick = function () { navigator.share({ files: [new File([blob], fileName(blob), { type: blob.type })] }).catch(function (e) { if (e && e.name !== 'AbortError') { $('send').hidden = true; save(); } }); };
+  $('save').onclick = save;
+  function save() {
+    var link = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(blob); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); say('state', 'saved'); };
+    if (!(window.claude && claude.use)) return link();
+    // inside a claude.ai page files are saved through the page's host; where it cannot, the film opens in a player
+    claude.use('downloads').then(function (dl) { if (!dl) return player(); return dl.save({ filename: fileName(blob), data: blob }).then(function () { say('state', 'saved'); }, function (e) { if (!e || e.code !== 'declined') player(); }); });
+  }
+
+  function player() { var v = $('video'); halt(); $('cv').hidden = true; v.hidden = false; v.src = URL.createObjectURL(blob); v.muted = false; v.controls = true; }
+
+  /* ---- the floor under it all */
+  var fl = document.querySelector('.floor'), beat = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function floor() { P.floor(fl, beat, fl.clientWidth, fl.clientHeight, Math.min(2, devicePixelRatio || 1)); } floor(); addEventListener('resize', floor);
+  if (!calm) setInterval(function () { if (document.hidden || !$('guest').classList.contains('live')) return; beat++; floor(); }, 508);
+})();
+</script>
+</body>
+</html>

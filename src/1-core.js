@@ -63,5 +63,7 @@
   function defaultText(now, lang) {
     now = now || new Date();
     var y = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
-    return HELLO[pickLang(lang)] + '|' + y;
+    lang = pickLang(lang);
+    // in Japan the well-known greeting is for January; until then people wish each other a good end of the year
+    return (lang === 'ja' && now.getMonth() === 11 ? '\u3088\u3044\u304a\u5e74\u3092' : HELLO[lang]) + '|' + y;
   }
