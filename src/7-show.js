@@ -16,13 +16,14 @@
       manual: false,          // true: you call .step(dt) yourself (video capture)
       origin: null,           // {x, y} where the night starts to spread (e.g. a click)
       veil: 0.94,             // how dark the page gets
-      hold: 2.6,              // seconds the message stays
+      show: 'flock',          // 'flock': the letters fly and write the message; 'party': they dance until somebody moves the mouse
+      hold: null,             // seconds the message stays (2.6), or seconds of dancing (9)
       credit: true,           // a small "LetterFlock" link in the corner while the message is shown
       audioContext: null,     // render the sound into this (Offline)AudioContext instead of the speakers
       audioOffset: 0,         // ...starting at this time on its clock
       onDone: null
     }, options || {});
-    var show = new Show(o);
+    var show = o.show === 'party' ? new Party(o) : new Show(o);
     active = show;
     show.start();
     return show.promise;
@@ -30,7 +31,7 @@
   function stop() { if (active) active.skip(); }
 
   function Show(o) {
-    var self = this;
+    var self = this; if (o.hold === null) o.hold = 2.6;
     this.o = o; this.rand = rng(o.seed);
     this.vw = w.innerWidth; this.vh = w.innerHeight;
     this.dpr = Math.min(o.maxDpr || 2, w.devicePixelRatio || 1);
@@ -57,7 +58,7 @@
     if (o.sound && !this.calm) { var sr = rng(o.seed + 5); this.sound = Sound(o.audioContext, o.audioOffset, sr); }
     this.cue = 0;
     var ready = loadFont(this.script, o.fonts);
-    if (!this.calm) this.stage = new Stage(this.vw, this.vh, this.dpr);
+    if (!this.calm) this.stage = this.makeStage();
     if (this.calm || !this.stage.gl) { this.stage = null; this.quiet(); } else this.job(this.prepare());
     if (o.manual) {
       this.controller = { ready: ready.then(function () { self.work(1e9); self.draw(0); return !self.done; }),
@@ -65,6 +66,8 @@
       this.promise.controller = this.controller;
     } else { this.fontOk = false; ready.then(function () { self.fontOk = true; }); this.loop(); }
   };
+
+  Show.prototype.makeStage = function () { return new Stage(this.vw, this.vh, this.dpr); };
 
   // long work is cut into short slices between frames, so the page never stutters
   Show.prototype.job = function (gen) { this.jobs.push(gen); };

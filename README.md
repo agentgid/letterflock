@@ -6,7 +6,7 @@
 
 <img src="media/github.webp" width="800" alt="Dusk falls over a GitHub page, its letters fly up and fold like a murmuration, write Happy New Year 2027 in gold, burst into fireworks and land back in place">
 
-One script tag · no dependencies · WebGL2 · 35 KB gzipped, its own font included · MIT
+One script tag · no dependencies · two shows · 11 languages · 51 KB gzipped · MIT
 
 [**Live demo**](https://agentgid.github.io/letterflock/) · [Try it on any site](https://agentgid.github.io/letterflock/#bookmarklet) · [Add it to your site](#quick-start)
 
@@ -16,7 +16,7 @@ One script tag · no dependencies · WebGL2 · 35 KB gzipped, its own font inclu
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-nbtvxGwbDLatgr/9+be3vECz86zaYn6SBT4wICKOaOiB84405r9PisYbHXh7RkA0" crossorigin="anonymous"
+        integrity="sha384-gx2Gq/y2Xcw7JC5q0T2XVV64P/Y2OQZRLDHnFNW6fmrmStCy2/m0j8kLGE9nlMcq" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
@@ -26,10 +26,43 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-nbtvxGwbDLatgr/9+be3vECz86zaYn6SBT4wICKOaOiB84405r9PisYbHXh7RkA0" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-gx2Gq/y2Xcw7JC5q0T2XVV64P/Y2OQZRLDHnFNW6fmrmStCy2/m0j8kLGE9nlMcq" crossorigin="anonymous" defer data-when="click"></script>
 
 <button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```
+
+## The office party
+
+There is a second show. While nobody is looking, the letters open their eyes, grow legs, roll out a dance floor and celebrate. The biggest word of the page leads the conga line. **The moment somebody moves the mouse they freeze, run back to their places and act natural.** One of them is always late.
+
+<img src="media/party.webp" width="800" alt="The letters of a GitHub page dance on a disco floor under a Happy New Year banner, the mouse moves, everyone freezes and runs home">
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
+        integrity="sha384-gx2Gq/y2Xcw7JC5q0T2XVV64P/Y2OQZRLDHnFNW6fmrmStCy2/m0j8kLGE9nlMcq" crossorigin="anonymous"
+        defer data-show="party" data-when="idle" data-idle="20"></script>
+```
+
+This one starts by itself when nobody has touched the page for 20 seconds. `LetterFlock.play({ show: 'party' })` starts it from your code: it waits until the mouse is still.
+
+## 11 languages
+
+<img src="media/languages.webp" width="800" alt="The greeting in gold in eleven languages">
+
+| | | | |
+|---|---|---|---|
+| English | Happy New Year | Deutsch | Frohes neues Jahr |
+| 中文 | 新年快乐 | 日本語 | あけましておめでとう |
+| Español | Feliz Año Nuevo | Русский | С Новым годом |
+| हिन्दी | नया साल मुबारक | Українська | З Новим роком |
+| العربية | كل عام وأنتم بخير | Português | Feliz Ano Novo |
+| Français | Bonne année | | |
+
+The greeting follows the language of your page (`<html lang>`). Set `data-lang="ja"` to choose one, or `data-lang="visitor"` to greet every visitor in their own language. Traditional Chinese is used for `zh-TW`, `zh-HK` and `zh-Hant`.
+
+Your own message can be in any of these scripts too. Letters with accents, Arabic joined writing from right to left and Hindi vowel signs stay whole, both in the message and when they fly off your page. The Latin letters travel inside the script; Cyrillic, Chinese, Japanese, Arabic and Devanagari are one small file each (11 to 38 KB), fetched only when a message needs it. The Chinese and Japanese files hold the characters of common greetings; a message with any other character is set in the visitor's system font.
+
+Hosting the script yourself? Copy `dist/fonts/` next to it, or point `data-fonts` at the folder.
 
 ## On real pages
 
@@ -47,6 +80,7 @@ We injected the script into a few public pages on our own machine. Every letter 
 | `load` | Once per visitor per day, `data-delay` ms after the page loads (default 1200). Silent. |
 | `click` | When someone clicks any element with `data-letterflock`. Its value is the message. The flock lifts off from the click. |
 | `konami` | ↑ ↑ ↓ ↓ ← → ← → B A |
+| `idle` | When nobody has touched the page for `data-idle` seconds (default 20). Silent unless `data-sound="on"`. |
 | `word:2027` | When someone types the word anywhere outside form fields. Pick your own word. |
 
 Combine them with spaces: `data-when="midnight konami"`.
@@ -55,10 +89,14 @@ Combine them with spaces: `data-when="midnight konami"`.
 
 | Attribute | Default | What it does |
 |---|---|---|
-| `data-text` | `Happy New Year\|<year>` | The message. `\|` starts a new line. |
+| `data-show` | `flock` | `flock`: the letters fly and write the message. `party`: they dance until somebody moves the mouse. |
+| `data-text` | a greeting and the year | The message. `\|` starts a new line. |
+| `data-lang` | the page's language | Language of the greeting: `en`, `zh`, `es`, `hi`, `ar`, `pt`, `fr`, `de`, `ja`, `ru`, `uk`, or `visitor`. |
+| `data-fonts` | `fonts/` next to the script | Folder with the `lf-*.woff2` files. |
 | `data-font` | built-in | A CSS font for the message, `$` stands for the size: `900 $ "My Brand"`. |
-| `data-hold` | `2.6` | Seconds the message stays. |
+| `data-hold` | `2.6` | Seconds the message stays. For the party: seconds of dancing if nobody moves, default 9. |
 | `data-veil` | `0.94` | How dark the night over the page gets, 0 to 1. |
+| `data-idle` | `20` | For `idle`: seconds without anyone touching the page. |
 | `data-delay` | `1200` | For `load`: milliseconds to wait. |
 | `data-sound` | on | `off` mutes the click, Konami and word triggers. Load and midnight are always silent. |
 | `data-until` | none | `YYYY-MM-DD`. After this date the script does nothing. |
@@ -82,11 +120,14 @@ LetterFlock.play({
 
 | Option | Default | |
 |---|---|---|
-| `text` | `Happy New Year\|<year>` | The message. In December the year is next year. |
+| `show` | `'flock'` | `'flock'` or `'party'`. |
+| `text` | a greeting and the year | The message. In December the year is next year. |
+| `lang` | the page's language | A code like `'ja'` or `'pt-BR'`, or `'visitor'`. |
+| `fonts` | `fonts/` next to the script | Folder with the `lf-*.woff2` files. |
 | `font` | built-in | CSS font for the message, `$` = size: `'900 $ "My Brand"'`. The font has to be loaded on the page. |
 | `root` | `document.body` | Take letters only from this element. |
 | `sound` | `false` | Wings, a rising shimmer, a chord, fireworks and landing ticks. Synthesized with WebAudio, no files. |
-| `hold` | `2.6` | Seconds the message stays. |
+| `hold` | `2.6`, party `9` | Seconds the message stays, or seconds of dancing if nobody moves. |
 | `veil` | `0.94` | How dark the night over the page gets. |
 | `origin` | bottom centre | `{x, y}` in viewport pixels where dusk starts to spread. |
 | `scanLimit` | `12000` | Characters read from the page. |
@@ -96,7 +137,7 @@ LetterFlock.play({
 | `onDone` | | Called when the last letter has landed. |
 | `manual` | `false` | You drive the clock yourself, see [Recording a video](#recording-a-video). |
 
-Also: `LetterFlock.stop()` lands everything now, `LetterFlock.isPlaying()`, `LetterFlock.defaultText()`, `LetterFlock.version`. TypeScript types are included.
+Also: `LetterFlock.stop()` lands everything now, `LetterFlock.isPlaying()`, `LetterFlock.defaultText(date, lang)`, `LetterFlock.languages`, `LetterFlock.version`. TypeScript types are included.
 
 ### React
 
@@ -154,7 +195,7 @@ node scripts/record.mjs https://example.com example.mp4 --text "Happy New Year|2
 - Your text nodes are never modified. During the show LetterFlock adds one `<canvas>`, one `<style>` and the credit link, and removes all three at the end.
 - Visitors with `prefers-reduced-motion` get a calm fade-in of the message instead of the flight. Browsers without the Highlight API or WebGL2, and pages with almost no text, get the same calm version.
 - If a graphics card can't keep up, the show draws fewer pixels in mid-air and goes back to full resolution for the landing.
-- The built-in font covers Latin letters with accents. Messages in other scripts use Georgia or the visitor's serif font, or the one you pass in `font`.
+- The party is drawn on a plain 2D canvas and needs no WebGL. On a dark page the lights and the outlines switch sides.
 - Scrolling is paused during the show. `Esc`, a click or tap, resizing the window or switching tabs lands everything at once.
 - Text in inputs, textareas, `contenteditable`, SVG, canvas, iframes and anything inside `data-letterflock-ignore` stays where it is.
 - The CSS Custom Highlight API is marked Baseline 2025 (newly available) on MDN.
@@ -169,6 +210,6 @@ npm test        # needs Playwright: npm i -D playwright
 
 ## License
 
-The code is MIT. The built-in lettering font is a renamed subset of [Playfair Display](https://github.com/clauseggers/Playfair-Display) Black Italic by The Playfair Display Project Authors, under the [SIL Open Font License 1.1](fonts/OFL.txt).
+The code is MIT. The lettering fonts are renamed subsets under the [SIL Open Font License 1.1](fonts/OFL.txt): Playfair Display (Latin, Cyrillic), Ma Shan Zheng (Chinese), Shippori Mincho B1 (Japanese), Rakkas (Arabic) and Rozha One (Devanagari). [`fonts/subset.py`](fonts/subset.py) shows how they were made. The party band plays Jingle Bells by J. L. Pierpont (1857).
 
 Made by [AgentGid](https://agentgid.com).

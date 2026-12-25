@@ -1,7 +1,7 @@
 {
   "name": "letterflock",
   "version": "1.0.0",
-  "description": "LetterFlock by AgentGid. The letters of your web page take off like a flock of starlings, write your message in gold, go off as fireworks and fly back home. One script tag, no dependencies.",
+  "description": "LetterFlock by AgentGid. The letters of your web page take off like a flock of starlings, write your message in gold, go off as fireworks and fly back home. Or, while nobody is looking, they throw an office party. One script tag, 11 languages, no dependencies.",
   "main": "dist/letterflock.js",
   "module": "dist/letterflock.mjs",
   "types": "dist/letterflock.d.ts",
@@ -20,7 +20,7 @@
     "build": "node scripts/build.mjs",
     "test": "node test/smoke.mjs"
   },
-  "keywords": ["new-year", "happy-new-year", "easter-egg", "text-animation", "letters", "flock", "murmuration", "webgl2", "fireworks", "konami-code", "holiday", "css-custom-highlight-api"],
+  "keywords": ["new-year", "happy-new-year", "easter-egg", "text-animation", "letters", "flock", "murmuration", "webgl2", "fireworks", "konami-code", "idle", "i18n", "holiday", "css-custom-highlight-api"],
   "repository": { "type": "git", "url": "git+https://github.com/agentgid/letterflock.git" },
   "homepage": "https://github.com/agentgid/letterflock#readme",
   "bugs": "https://github.com/agentgid/letterflock/issues",

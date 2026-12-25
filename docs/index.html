@@ -61,6 +61,7 @@
     border: 2px solid var(--ink); border-radius: 12px; padding: 17px 18px; outline: none; }
   .try input[type=text]:focus { border-color: var(--blue); }
   .btn { font: 700 19px/1 var(--sans); color: #2a1a00; background: var(--gold); border: 2px solid var(--gold); border-radius: 12px; padding: 17px 28px; cursor: pointer; }
+  .btn.alt { color: #ffe9bd; background: #1a1d52; border-color: #1a1d52; }
   .btn:hover { filter: brightness(1.06); }
   .btn:focus-visible, .chip:focus-visible, .copy:focus-visible, .bm:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
   .toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--ink-2); user-select: none; }
@@ -125,9 +126,11 @@
     <div class="try">
       <input type="text" id="msg" value="Happy New Year|2027" aria-label="Your message" spellcheck="false" maxlength="60">
       <button class="btn" id="fly" type="button">✦ <span data-i="fly">Fly</span></button>
+      <button class="btn alt" id="party" type="button">🪩 <span data-i="party">Party</span></button>
       <label class="toggle"><input type="checkbox" id="snd" checked> <span data-i="snd">sound</span></label>
     </div>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
+    <p class="hint" data-i="phint"><b>Party:</b> let go of the mouse and wait. Move it, and they all run back to their places.</p>
     <p class="hint" data-i="hint">Use <code>|</code> for a new line. Press <code>Esc</code> or click anywhere to land them early.</p>
   </div>
 
@@ -143,12 +146,17 @@
   <section id="embed">
     <h2 data-i="embh">Put it on your site</h2>
     <p data-i="embp">Pick when it should happen. You can combine triggers: <code>data-when="midnight konami"</code>.</p>
+    <div class="chips" role="group" aria-label="Show" style="margin-bottom:0">
+      <button class="chip" data-s="flock" aria-pressed="true" data-i="sh1">Flock</button>
+      <button class="chip" data-s="party" aria-pressed="false" data-i="sh2">Office party</button>
+    </div>
     <div class="chips" role="group" aria-label="Trigger">
       <button class="chip" data-w="midnight" aria-pressed="true" data-i="w1">At midnight on Jan 1</button>
       <button class="chip" data-w="load" aria-pressed="false" data-i="w2">Once on page load</button>
       <button class="chip" data-w="click" aria-pressed="false" data-i="w3">On a button click</button>
       <button class="chip" data-w="konami" aria-pressed="false" data-i="w4">Konami code</button>
       <button class="chip" data-w="word" aria-pressed="false" data-i="w5">Secret word</button>
+      <button class="chip" data-w="idle" aria-pressed="false" data-i="w6">When nobody touches the page</button>
     </div>
     <p><label class="toggle"><input type="checkbox" id="own"> <span data-i="own">Greet every visitor in their own language</span></label></p>
     <div class="code"><button class="copy" data-copy="snippet" data-i="copy">Copy</button><pre id="snippet"></pre></div>
@@ -157,10 +165,12 @@
     <h3 data-i="opth">Script tag options</h3>
     <table>
       <tr><th data-i="oa">Attribute</th><th data-i="ow">What it does</th></tr>
-      <tr><td><code>data-when</code></td><td data-i="o1"><code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:yourword</code>. Space-separated for several.</td></tr>
+      <tr><td><code>data-when</code></td><td data-i="o1"><code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:yourword</code>. Space-separated for several.</td></tr>
+      <tr><td><code>data-show</code></td><td data-i="o12"><code>flock</code>: the letters fly and write the message. <code>party</code>: they dance until somebody moves the mouse.</td></tr>
       <tr><td><code>data-text</code></td><td data-i="o2">Your message. <code>|</code> starts a new line. Default: the greeting in the language below and the year.</td></tr>
       <tr><td><code>data-lang</code></td><td data-i="o3">Language of the greeting: <code>en</code>, <code>ja</code>… or <code>visitor</code>, each visitor's own. Default: the language of the page (<code>&lt;html lang&gt;</code>).</td></tr>
       <tr><td><code>data-font</code></td><td data-i="o4">A CSS font for the message, <code>$</code> stands for the size: <code>900 $ "My Brand"</code>. Default: the lettering that comes with it.</td></tr>
+      <tr><td><code>data-idle</code></td><td data-i="o13">For <code>idle</code>: seconds without anyone touching the page. Default 20.</td></tr>
       <tr><td><code>data-delay</code></td><td data-i="o5">For <code>load</code>: milliseconds to wait first. Default 1200.</td></tr>
       <tr><td><code>data-hold</code></td><td data-i="o6">Seconds the message stays. Default 2.6.</td></tr>
       <tr><td><code>data-veil</code></td><td data-i="o7">How dark the night over the page gets, 0 to 1. Default 0.94.</td></tr>
@@ -230,7 +240,7 @@ LetterFlock.<span class="a">play</span>({
 <script>
 (function () {
   var CDN = 'https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js';
-  var SRI = 'sha384-nbtvxGwbDLatgr/9+be3vECz86zaYn6SBT4wICKOaOiB84405r9PisYbHXh7RkA0';
+  var SRI = 'sha384-gx2Gq/y2Xcw7JC5q0T2XVV64P/Y2OQZRLDHnFNW6fmrmStCy2/m0j8kLGE9nlMcq';
   var $ = function (s) { return document.querySelector(s); };
   var msg = $('#msg'), fly = $('#fly'), snd = $('#snd');
   $('#ver').textContent = LetterFlock.version;
@@ -242,7 +252,8 @@ LetterFlock.<span class="a">play</span>({
     nt2: 'Plays once per visitor per day, 1.2 s after the page loads. Silent.',
     nt3: 'Any element with data-letterflock starts it; the flock lifts off from the click. Each element can carry its own message.',
     nt4: '↑ ↑ ↓ ↓ ← → ← → B A anywhere on the page.',
-    nt5: 'Typing 2027 anywhere on the page (outside form fields) starts it. Use any word you like.' };
+    nt5: 'Typing 2027 anywhere on the page (outside form fields) starts it. Use any word you like.',
+    nt6: 'Starts when nobody has touched the page for 20 seconds. The moment the mouse moves, the letters run back and act natural. Silent unless you add data-sound="on".' };
   var all = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
   all('[data-i]').forEach(function (e) { EN[e.getAttribute('data-i')] = e.innerHTML; });
   var lang = 'en', T = EN;
@@ -272,6 +283,7 @@ LetterFlock.<span class="a">play</span>({
     var r = fly.getBoundingClientRect();
     LetterFlock.play({ text: text(), lang: lang, sound: snd.checked, origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 } });
   });
+  $('#party').addEventListener('click', function () { LetterFlock.play({ show: 'party', text: text(), lang: lang, sound: snd.checked }); });
   msg.addEventListener('keydown', function (e) { if (e.key === 'Enter') fly.click(); });
 
   // bookmarklet: the whole library inline, with the letters its message needs, so it loads nothing from outside
@@ -305,13 +317,13 @@ LetterFlock.<span class="a">play</span>({
   loadLetters();
 
   // snippet generator
-  var when = 'midnight';
+  var when = 'midnight', show = 'flock';
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function attr(n, v) { return ' <span class="a">' + n + '</span>=<span class="s">"' + esc(v) + '"</span>'; }
   function renderSnippet() {
     var own = $('#own').checked, t = text(), isDefault = own || t === greeting(), html = '', note = '';
     var say = isDefault ? (own ? attr('data-lang', 'visitor') : lang === 'en' ? '' : attr('data-lang', lang)) : attr('data-text', t);
-    var tag = '<span class="t">&lt;script</span>' + attr('src', CDN) + (SRI ? attr('integrity', SRI) + attr('crossorigin', 'anonymous') : '') + ' <span class="a">defer</span>';
+    var tag = '<span class="t">&lt;script</span>' + attr('src', CDN) + (SRI ? attr('integrity', SRI) + attr('crossorigin', 'anonymous') : '') + ' <span class="a">defer</span>' + (show === 'party' ? attr('data-show', 'party') : '');
     if (when === 'midnight') {
       html = tag + attr('data-when', 'midnight') + say + attr('data-until', (new Date().getFullYear() + 1) + '-01-10') + '<span class="t">&gt;&lt;/script&gt;</span>';
       note = T.nt1;
@@ -321,6 +333,9 @@ LetterFlock.<span class="a">play</span>({
     } else if (when === 'click') {
       html = tag + attr('data-when', 'click') + (isDefault ? say : '') + '<span class="t">&gt;&lt;/script&gt;</span>\n\n<span class="t">&lt;button</span>' + (isDefault ? ' <span class="a">data-letterflock</span>' : attr('data-letterflock', t)) + '<span class="t">&gt;</span>🎆 ' + esc(T.btn) + '<span class="t">&lt;/button&gt;</span>';
       note = T.nt3;
+    } else if (when === 'idle') {
+      html = tag + attr('data-when', 'idle') + say + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = T.nt6;
     } else if (when === 'konami') {
       html = tag + attr('data-when', 'konami') + say + '<span class="t">&gt;&lt;/script&gt;</span>';
       note = T.nt4;
@@ -331,13 +346,9 @@ LetterFlock.<span class="a">play</span>({
     $('#snippet').innerHTML = html;
     $('#snippet-note').textContent = note;
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
-    c.addEventListener('click', function () {
-      when = c.getAttribute('data-w');
-      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (o) { o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
-      renderSnippet();
-    });
-  });
+  function pick(q, el) { all(q).forEach(function (o) { o.setAttribute('aria-pressed', o === el ? 'true' : 'false'); }); renderSnippet(); }
+  all('[data-w]').forEach(function (c) { c.addEventListener('click', function () { when = c.getAttribute('data-w'); pick('[data-w]', c); }); });
+  all('[data-s]').forEach(function (c) { c.addEventListener('click', function () { show = c.getAttribute('data-s'); pick('[data-s]', c); }); });
   $('#own').addEventListener('change', renderSnippet);
   renderSnippet();
 

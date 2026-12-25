@@ -52,6 +52,34 @@
         for (var i = 0; i < 90; i++) { var k = 1 - Math.pow(rand(), 0.7) * 0.9, C = T + k * dur; hiss(C, 0.03, 'highpass', 2200 + rand() * 3000, 5000, 0.5, env(C, 0.001, 0.02 + rand() * 0.03, 0.03), pan(rand() * 1.6 - 0.8)); }
         tone(T + dur, 1568, 0.05, 0.004, 1.6); tone(T + dur + 0.09, 2093, 0.045, 0.004, 1.8);
       },
+      // the party band: now = show time, so notes can be placed a little ahead of the clock
+      band: function (now) {
+        var self = this, bus = this.bus; if (!bus) { bus = this.bus = ac.createGain(); bus.gain.value = 0.9; bus.connect(master); }
+        function W(t) { return own ? ac.currentTime + Math.max(0, t - now) + 0.03 : (offset || 0) + t; }
+        function hz(n) { return 392 * Math.pow(2, n / 12); }                   // semitones above G
+        function bend(T, f0, f1, dur, peak, type, out) { var o = tone(T, f0, peak, 0.004, dur, out, type); o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + dur); }
+        return {
+          step: function (t, i, tune, roots) {
+            var T = W(t), s = i % 4, beat = i / 4, bar = Math.floor(beat / 4), full = beat >= 4, k = roots[(bar - 1 + 8) % 8], f, n;
+            if (s === 0) { bend(T, 150, 44, 0.20, 0.52, 'sine', bus); hiss(T, 0.02, 'highpass', 3000, 3000, 0.5, env(T, 0.001, 0.10, 0.02), bus); }
+            if (s === 0 && Math.floor(beat) % 2) for (n = 0; n < 3; n++) hiss(T + n * 0.011, 0.14, 'bandpass', 1500, 1300, 0.9, env(T + n * 0.011, 0.001, 0.30, n === 2 ? 0.16 : 0.012), bus);
+            hiss(T, 0.05, 'highpass', 8200, 8200, 0.6, env(T, 0.001, s === 2 ? 0.17 : 0.06, s === 2 ? 0.13 : 0.03), bus);
+            if (s % 2 === 0) { f = hz(k - 36) * (s === 2 ? 2 : 1); var o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = env(T, 0.005, 0.24, 0.20); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(1300, T); lp.frequency.exponentialRampToValueAtTime(220, T + 0.18); lp.Q.value = 5; o.connect(lp); lp.connect(g); g.connect(bus); o.start(T); o.stop(T + 0.3); }
+            if (s % 2 === 0) [5230, 6170, 7410].forEach(function (f, j) { tone(T + j * 0.004, f, s ? 0.012 : 0.022, 0.002, 0.13, bus); });   // sleigh bells
+            if (!full) return;
+            if (i % 16 === 3 || i % 16 === 6 || i % 16 === 11 || i % 16 === 14) [0, 4, 7, 10].forEach(function (c) { tone(T, hz(k - 12 + (c === 10 && k !== 7 ? 9 : c)), 0.030, 0.004, 0.11, bus, 'sawtooth'); });
+            var at16 = (beat - 4) % 32; tune.forEach(function (q) { if (q[0] === at16) { tone(T, hz(q[1]), 0.19, 0.006, 0.30, bus, 'square'); tone(T, hz(q[1] + 12), 0.15, 0.004, 0.42, bus, 'triangle'); tone(T, hz(q[1] + 24), 0.05, 0.002, 0.5, bus); } });
+          },
+          stop: function () { bus.gain.cancelScheduledValues(0); bus.gain.setValueAtTime(0.0001, W(now)); },
+          psst: function (t) { var T = W(t); hiss(T, 0.09, 'bandpass', 5200, 6000, 1.2, env(T, 0.02, 0.16, 0.07)); hiss(T + 0.15, 0.24, 'bandpass', 6200, 5000, 1.2, env(T + 0.15, 0.03, 0.19, 0.2)); },
+          pop: function (t, f) { bend(W(t), f * 0.6, f * 1.5, 0.07, 0.17, 'sine', master); },
+          scratch: function (t) { var T = W(t); [[0, 0.10, 500, 3800], [0.10, 0.16, 3800, 420], [0.27, 0.07, 700, 2600]].forEach(function (q) { hiss(T + q[0], q[1], 'bandpass', q[2], q[3], 3.2, env(T + q[0], 0.01, 0.95, q[1])); bend(T + q[0], q[2] * 0.35, q[3] * 0.35, q[1], 0.10, 'sawtooth', master); }); },
+          tick: function (t) { var T = W(t); bend(T, 1900, 2500, 0.05, 0.05, 'sine', master); },
+          run: function (t, dur) { var T = W(t); for (var i = 0; i < 120; i++) { var k = i / 120, C = T + k * dur * 0.95 + rand() * 0.02; tone(C, 240 + rand() * 420, 0.05 * (1 - k * 0.6), 0.002, 0.035, pan(rand() * 1.6 - 0.8), 'triangle'); hiss(C, 0.03, 'highpass', 2400, 3600, 0.5, env(C, 0.001, 0.05 * (1 - k * 0.5), 0.025)); } bend(T, 260, 1500, 0.34, 0.09, 'triangle', master); },
+          slide: function (t) { bend(W(t), 340, 980, 0.30, 0.13, 'triangle', master); },
+          ding: function (t) { var T = W(t); tone(T, 1568, 0.10, 0.004, 1.5); tone(T, 3140, 0.03, 0.004, 0.9); }
+        };
+      },
       fade: function () { if (own) master.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.5); },
       close: function () { if (own) setTimeout(function () { try { ac.close(); } catch (e) {} }, 3000); }
     };

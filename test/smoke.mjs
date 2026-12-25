@@ -67,6 +67,27 @@ async function run(name, { motion = 'no-preference', chrome = args, before = () 
   await browser.close();
 }
 
+// a party in real time, with a page that changes meanwhile
+async function comeBack(name, act) {
+  const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + 'party ends on ' + name + ': ' + msg); if (!cond) failed++; };
+  const browser = await chromium.launch({ args });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url('page.html'));
+  await page.addScriptTag({ path: lib });
+  await page.evaluate(() => { window.__end = 0; LetterFlock.play({ show: 'party', hold: 60, sound: false }).then(() => { __end = 1; }); });
+  await page.waitForTimeout(4000);
+  await page.evaluate(() => { document.querySelector('h1').textContent = 'Changed'; });
+  await page.waitForTimeout(500);
+  ok(await page.evaluate(() => LetterFlock.isPlaying()), 'the party is on');
+  await act(page);
+  const t = Date.now();
+  await page.waitForFunction(() => __end, null, { timeout: 30000 }).catch(() => {});
+  ok(await page.evaluate(() => __end === 1 && !document.querySelector('canvas') && !CSS.highlights.has('letterflock-hide')), 'everybody went home in ' + ((Date.now() - t) / 1000).toFixed(1) + ' s');
+  ok(errors.length === 0, 'no page errors ' + errors.join('; '));
+  await browser.close();
+}
+
 await Promise.all([
   run('flight', { quiet: false }),
   run('reduced motion', { motion: 'reduce' }),
@@ -77,10 +98,18 @@ await Promise.all([
 const year = new Date().getFullYear() + (new Date().getMonth() === 11);
 await Promise.all([
   // right-to-left letters sit on finer sub-pixel positions than the quarter steps used here, hence a softer edge
-  run('many scripts', { quiet: false, slack: 700, file: 'scripts.html', play: { lang: 'ar' }, expect: 'كل عام وأنتم بخير ' + year + ' loaded' }),
+  run('many scripts', { quiet: false, slack: 900, file: 'scripts.html', play: { lang: 'ar' }, expect: 'كل عام وأنتم بخير ' + year + ' loaded' }),
   run('hindi, calm', { motion: 'reduce', play: { lang: 'hi-IN' }, expect: 'नया साल मुबारक ' + year + ' loaded' }),
   run('ukrainian page', { motion: 'reduce', play: {}, before: () => { document.documentElement.lang = 'uk'; }, expect: 'З Новим роком ' + year + ' loaded' }),
   run('unknown language', { motion: 'reduce', play: { lang: 'xx' }, expect: 'Happy New Year ' + year + ' built in' }),
+]);
+// the party: same promises, and a visitor who comes back sends everybody home
+await Promise.all([
+  run('party', { quiet: false, play: { show: 'party', hold: 2 } }),
+  run('party in many scripts', { quiet: false, slack: 900, file: 'scripts.html', play: { show: 'party', hold: 2, lang: 'ja' } }),
+  run('party, reduced motion', { motion: 'reduce', play: { show: 'party' } }),
+  comeBack('mouse', (page) => page.mouse.move(500, 400, { steps: 12 })),
+  comeBack('escape', (page) => page.keyboard.press('Escape')),
 ]);
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all passed');

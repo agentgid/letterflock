@@ -13,7 +13,7 @@ window.LF_TEXT = {
     w1: 'A medianoche del 1 de enero', w2: 'Una vez al cargar', w3: 'Al pulsar un botón', w4: 'Código Konami', w5: 'Palabra secreta',
     own: 'Saludar a cada visitante en su idioma', copy: 'Copiar', copied: 'Copiado',
     opth: 'Opciones de la etiqueta script', oa: 'Atributo', ow: 'Qué hace',
-    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:tupalabra</code>. Varios, separados por espacios.',
+    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:tupalabra</code>. Varios, separados por espacios.',
     o2: 'Tu mensaje. <code>|</code> salta de línea. Por defecto, la felicitación en el idioma de abajo y el año.',
     o3: 'Idioma de la felicitación: <code>es</code>, <code>ja</code>… o <code>visitor</code>, el idioma de cada visitante. Por defecto, el de la página (<code>&lt;html lang&gt;</code>).',
     o4: 'Fuente CSS del mensaje, <code>$</code> es el tamaño: <code>900 $ "Mi Marca"</code>. Por defecto, las letras incluidas.',
@@ -33,7 +33,8 @@ window.LF_TEXT = {
     nt1: 'Se reproduce a las 00:00 del 1 de enero si la página está abierta, y una vez más para quien la abra el 1 o el 2 de enero. En silencio, porque nadie ha hecho clic.',
     nt2: 'Una vez al día por visitante, 1,2 s después de cargar. En silencio.', nt3: 'Cualquier elemento con data-letterflock lo inicia; la bandada despega desde el clic. Cada uno puede llevar su mensaje.',
     nt4: '↑ ↑ ↓ ↓ ← → ← → B A en cualquier parte de la página.', nt5: 'Escribir 2027 en la página (fuera de los formularios) lo inicia. Usa la palabra que quieras.',
-    btn: 'Celebrar', f1: 'Código en GitHub', f2: 'Letras: fuentes abiertas,', f3: 'Hecho por'
+    btn: 'Celebrar', f1: 'Código en GitHub', f2: 'Letras: fuentes abiertas,', f3: 'Hecho por',
+    party: 'Fiesta', phint: '<b>Fiesta:</b> suelta el ratón y espera. Cuando lo muevas, volverán corriendo a su sitio.', sh1: 'Bandada', sh2: 'Fiesta de oficina', w6: 'Cuando nadie toca la página', nt6: 'Empieza si nadie toca la página durante 20 segundos. En cuanto se mueve el ratón, las letras vuelven corriendo y disimulan. En silencio, salvo con data-sound="on".', o12: '<code>flock</code>: las letras vuelan y escriben el mensaje. <code>party</code>: bailan hasta que alguien mueve el ratón.', o13: 'Para <code>idle</code>: segundos sin tocar la página. Por defecto 20.'
   },
   pt: {
     title: 'LetterFlock da AgentGid: as letras da sua página escrevem Feliz Ano Novo',
@@ -47,7 +48,7 @@ window.LF_TEXT = {
     w1: 'À meia-noite de 1º de janeiro', w2: 'Uma vez ao carregar', w3: 'Ao clicar num botão', w4: 'Código Konami', w5: 'Palavra secreta',
     own: 'Saudar cada visitante no idioma dele', copy: 'Copiar', copied: 'Copiado',
     opth: 'Opções da tag script', oa: 'Atributo', ow: 'O que faz',
-    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:suapalavra</code>. Vários, separados por espaço.',
+    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:suapalavra</code>. Vários, separados por espaço.',
     o2: 'Sua mensagem. <code>|</code> quebra a linha. Padrão: a saudação no idioma abaixo e o ano.',
     o3: 'Idioma da saudação: <code>pt</code>, <code>ja</code>… ou <code>visitor</code>, o idioma de cada visitante. Padrão: o da página (<code>&lt;html lang&gt;</code>).',
     o4: 'Fonte CSS da mensagem, <code>$</code> é o tamanho: <code>900 $ "Minha Marca"</code>. Padrão: as letras incluídas.',
@@ -67,7 +68,8 @@ window.LF_TEXT = {
     nt1: 'Toca às 00:00 de 1º de janeiro para quem está com a página aberta, e mais uma vez para quem abrir em 1 ou 2 de janeiro. Sem som, pois ninguém clicou.',
     nt2: 'Uma vez por dia por visitante, 1,2 s depois de carregar. Sem som.', nt3: 'Qualquer elemento com data-letterflock dá a partida; o bando sai do ponto do clique. Cada um pode ter sua mensagem.',
     nt4: '↑ ↑ ↓ ↓ ← → ← → B A em qualquer lugar da página.', nt5: 'Digitar 2027 na página (fora dos campos) dá a partida. Use a palavra que quiser.',
-    btn: 'Comemorar', f1: 'Código no GitHub', f2: 'Letras: fontes abertas,', f3: 'Feito por'
+    btn: 'Comemorar', f1: 'Código no GitHub', f2: 'Letras: fontes abertas,', f3: 'Feito por',
+    party: 'Festa', phint: '<b>Festa:</b> solte o mouse e espere. Quando você mexer, elas voltam correndo para o lugar.', sh1: 'Bando', sh2: 'Festa da firma', w6: 'Quando ninguém mexe na página', nt6: 'Começa se ninguém mexer na página por 20 segundos. Assim que o mouse se move, as letras voltam correndo e disfarçam. Sem som, a não ser com data-sound="on".', o12: '<code>flock</code>: as letras voam e escrevem a mensagem. <code>party</code>: elas dançam até alguém mexer o mouse.', o13: 'Para <code>idle</code>: segundos sem ninguém mexer na página. Padrão: 20.'
   },
   fr: {
     title: 'LetterFlock par AgentGid : les lettres de votre page écrivent Bonne année',
@@ -81,7 +83,7 @@ window.LF_TEXT = {
     w1: 'À minuit le 1er janvier', w2: 'Une fois au chargement', w3: 'Au clic sur un bouton', w4: 'Code Konami', w5: 'Mot secret',
     own: 'Saluer chaque visiteur dans sa langue', copy: 'Copier', copied: 'Copié',
     opth: 'Options de la balise script', oa: 'Attribut', ow: 'Effet',
-    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:votremot</code>. Plusieurs, séparés par des espaces.',
+    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:votremot</code>. Plusieurs, séparés par des espaces.',
     o2: 'Votre message. <code>|</code> va à la ligne. Par défaut : les vœux dans la langue ci-dessous et l’année.',
     o3: 'Langue des vœux : <code>fr</code>, <code>ja</code>… ou <code>visitor</code>, la langue de chaque visiteur. Par défaut : celle de la page (<code>&lt;html lang&gt;</code>).',
     o4: 'Police CSS du message, <code>$</code> est la taille : <code>900 $ "Ma Marque"</code>. Par défaut : les lettres fournies.',
@@ -101,7 +103,8 @@ window.LF_TEXT = {
     nt1: 'Se lance à 00:00 le 1er janvier si la page est ouverte, et une fois encore pour qui l’ouvre le 1er ou le 2 janvier. Sans son, puisque personne n’a cliqué.',
     nt2: 'Une fois par jour et par visiteur, 1,2 s après le chargement. Sans son.', nt3: 'Tout élément avec data-letterflock le lance ; la nuée part du clic. Chacun peut avoir son message.',
     nt4: '↑ ↑ ↓ ↓ ← → ← → B A n’importe où sur la page.', nt5: 'Taper 2027 sur la page (hors formulaires) le lance. Choisissez le mot que vous voulez.',
-    btn: 'Fêter', f1: 'Code sur GitHub', f2: 'Lettres : polices libres,', f3: 'Réalisé par'
+    btn: 'Fêter', f1: 'Code sur GitHub', f2: 'Lettres : polices libres,', f3: 'Réalisé par',
+    party: 'Fête', phint: '<b>Fête :</b> lâchez la souris et attendez. Dès que vous la bougez, elles rentrent en courant.', sh1: 'Nuée', sh2: 'Fête au bureau', w6: 'Quand personne ne touche la page', nt6: 'Démarre si personne ne touche la page pendant 20 secondes. Dès que la souris bouge, les lettres rentrent en courant et font comme si de rien n’était. Sans son, sauf avec data-sound="on".', o12: '<code>flock</code> : les lettres volent et écrivent le message. <code>party</code> : elles dansent jusqu’à ce que la souris bouge.', o13: 'Pour <code>idle</code> : secondes sans toucher la page. Par défaut 20.'
   },
   de: {
     title: 'LetterFlock von AgentGid: Die Buchstaben deiner Seite schreiben Frohes neues Jahr',
@@ -115,7 +118,7 @@ window.LF_TEXT = {
     w1: 'Um Mitternacht am 1. Januar', w2: 'Einmal beim Laden', w3: 'Beim Klick auf einen Button', w4: 'Konami-Code', w5: 'Geheimwort',
     own: 'Alle in ihrer eigenen Sprache grüßen', copy: 'Kopieren', copied: 'Kopiert',
     opth: 'Optionen im Script-Tag', oa: 'Attribut', ow: 'Wirkung',
-    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:deinwort</code>. Mehrere mit Leerzeichen trennen.',
+    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:deinwort</code>. Mehrere mit Leerzeichen trennen.',
     o2: 'Deine Botschaft. <code>|</code> beginnt eine neue Zeile. Standard: der Gruß in der Sprache unten und das Jahr.',
     o3: 'Sprache des Grußes: <code>de</code>, <code>ja</code> … oder <code>visitor</code> für die Sprache jedes Besuchs. Standard: die Sprache der Seite (<code>&lt;html lang&gt;</code>).',
     o4: 'CSS-Schrift der Botschaft, <code>$</code> steht für die Größe: <code>900 $ "Meine Marke"</code>. Standard: die mitgelieferten Buchstaben.',
@@ -135,7 +138,8 @@ window.LF_TEXT = {
     nt1: 'Läuft am 1. Januar um 00:00, wenn die Seite offen ist, und noch einmal für alle, die sie am 1. oder 2. Januar öffnen. Ohne Ton, denn niemand hat geklickt.',
     nt2: 'Einmal pro Tag und Person, 1,2 s nach dem Laden. Ohne Ton.', nt3: 'Jedes Element mit data-letterflock startet es, der Schwarm hebt am Klick ab. Jedes kann eine eigene Botschaft tragen.',
     nt4: '↑ ↑ ↓ ↓ ← → ← → B A irgendwo auf der Seite.', nt5: 'Wer 2027 auf der Seite tippt (außerhalb von Formularen), startet es. Nimm ein beliebiges Wort.',
-    btn: 'Feiern', f1: 'Quellcode auf GitHub', f2: 'Buchstaben: freie Schriften,', f3: 'Gemacht von'
+    btn: 'Feiern', f1: 'Quellcode auf GitHub', f2: 'Buchstaben: freie Schriften,', f3: 'Gemacht von',
+    party: 'Party', phint: '<b>Party:</b> Lass die Maus los und warte. Sobald du sie bewegst, rennen alle zurück an ihren Platz.', sh1: 'Schwarm', sh2: 'Betriebsfeier', w6: 'Wenn niemand die Seite berührt', nt6: 'Beginnt, wenn 20 Sekunden lang niemand die Seite berührt. Sobald sich die Maus bewegt, rennen die Buchstaben zurück und tun ganz normal. Ohne Ton, außer mit data-sound="on".', o12: '<code>flock</code>: Die Buchstaben fliegen und schreiben die Botschaft. <code>party</code>: Sie tanzen, bis jemand die Maus bewegt.', o13: 'Für <code>idle</code>: Sekunden, in denen niemand die Seite berührt. Standard 20.'
   },
   ru: {
     title: 'LetterFlock от AgentGid: буквы вашей страницы пишут «С Новым годом»',
@@ -149,7 +153,7 @@ window.LF_TEXT = {
     w1: 'В полночь 1 января', w2: 'Один раз при загрузке', w3: 'По нажатию кнопки', w4: 'Код Konami', w5: 'Секретное слово',
     own: 'Поздравлять каждого на его языке', copy: 'Копировать', copied: 'Готово',
     opth: 'Настройки в теге script', oa: 'Атрибут', ow: 'Что делает',
-    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:вашеслово</code>. Несколько через пробел.',
+    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:вашеслово</code>. Несколько через пробел.',
     o2: 'Ваше сообщение. <code>|</code> переносит строку. По умолчанию поздравление на языке из строки ниже и год.',
     o3: 'Язык поздравления: <code>ru</code>, <code>ja</code>… или <code>visitor</code>, свой язык для каждого посетителя. По умолчанию язык страницы (<code>&lt;html lang&gt;</code>).',
     o4: 'Шрифт CSS для сообщения, <code>$</code> заменяет размер: <code>900 $ "Мой бренд"</code>. По умолчанию встроенные буквы.',
@@ -169,7 +173,8 @@ window.LF_TEXT = {
     nt1: 'Сработает в 00:00 1 января у тех, у кого открыта страница, и ещё раз у каждого, кто зайдёт 1 или 2 января. Без звука, ведь никто не нажимал.',
     nt2: 'Раз в день для каждого посетителя, через 1,2 с после загрузки. Без звука.', nt3: 'Запускает любой элемент с data-letterflock, стая взлетает из точки клика. У каждого может быть своё сообщение.',
     nt4: '↑ ↑ ↓ ↓ ← → ← → B A в любом месте страницы.', nt5: 'Запуск, если набрать на странице 2027 (вне полей ввода). Слово может быть любым.',
-    btn: 'Поздравить', f1: 'Код на GitHub', f2: 'Буквы: открытые шрифты,', f3: 'Сделано в'
+    btn: 'Поздравить', f1: 'Код на GitHub', f2: 'Буквы: открытые шрифты,', f3: 'Сделано в',
+    party: 'Корпоратив', phint: '<b>Корпоратив:</b> отпустите мышку и подождите. Шевельнёте ею, и все разбегутся по местам.', sh1: 'Стая', sh2: 'Корпоратив', w6: 'Когда никто не трогает страницу', nt6: 'Начинается, если страницу 20 секунд никто не трогает. Стоит шевельнуть мышкой, буквы разбегаются по местам и делают вид, что ничего не было. Без звука, если не указать data-sound="on".', o12: '<code>flock</code>: буквы летят и пишут сообщение. <code>party</code>: пляшут, пока кто-нибудь не тронет мышку.', o13: 'Для <code>idle</code>: сколько секунд страницу не трогают. По умолчанию 20.'
   },
   uk: {
     title: 'LetterFlock від AgentGid: літери вашої сторінки пишуть «З Новим роком»',
@@ -183,7 +188,7 @@ window.LF_TEXT = {
     w1: 'Опівночі 1 січня', w2: 'Один раз під час завантаження', w3: 'Після натискання кнопки', w4: 'Код Konami', w5: 'Секретне слово',
     own: 'Вітати кожного його мовою', copy: 'Копіювати', copied: 'Готово',
     opth: 'Налаштування в тегу script', oa: 'Атрибут', ow: 'Що робить',
-    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:вашеслово</code>. Кілька через пробіл.',
+    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:вашеслово</code>. Кілька через пробіл.',
     o2: 'Ваше повідомлення. <code>|</code> переносить рядок. Типово привітання мовою з рядка нижче та рік.',
     o3: 'Мова привітання: <code>uk</code>, <code>ja</code>… або <code>visitor</code>, своя мова для кожного відвідувача. Типово мова сторінки (<code>&lt;html lang&gt;</code>).',
     o4: 'Шрифт CSS для повідомлення, <code>$</code> замінює розмір: <code>900 $ "Мій бренд"</code>. Типово вбудовані літери.',
@@ -203,7 +208,8 @@ window.LF_TEXT = {
     nt1: 'Спрацює о 00:00 1 січня в тих, у кого відкрита сторінка, і ще раз у кожного, хто зайде 1 або 2 січня. Без звуку, адже ніхто не натискав.',
     nt2: 'Раз на день для кожного відвідувача, через 1,2 с після завантаження. Без звуку.', nt3: 'Запускає будь-який елемент із data-letterflock, зграя злітає з точки кліку. У кожного може бути своє повідомлення.',
     nt4: '↑ ↑ ↓ ↓ ← → ← → B A у будь-якому місці сторінки.', nt5: 'Запуск, якщо набрати на сторінці 2027 (поза полями введення). Слово може бути будь-яким.',
-    btn: 'Привітати', f1: 'Код на GitHub', f2: 'Літери: відкриті шрифти,', f3: 'Зроблено в'
+    btn: 'Привітати', f1: 'Код на GitHub', f2: 'Літери: відкриті шрифти,', f3: 'Зроблено в',
+    party: 'Корпоратив', phint: '<b>Корпоратив:</b> відпустіть мишку й зачекайте. Ворухнете нею, і всі розбіжаться по місцях.', sh1: 'Зграя', sh2: 'Корпоратив', w6: 'Коли ніхто не чіпає сторінку', nt6: 'Починається, якщо сторінку 20 секунд ніхто не чіпає. Варто ворухнути мишкою, літери розбігаються по місцях і вдають, що нічого не було. Без звуку, якщо не вказати data-sound="on".', o12: '<code>flock</code>: літери летять і пишуть повідомлення. <code>party</code>: танцюють, доки хтось не торкнеться мишки.', o13: 'Для <code>idle</code>: скільки секунд сторінку не чіпають. Типово 20.'
   },
   zh: {
     title: 'LetterFlock by AgentGid：让网页上的字写出新年快乐',
@@ -217,7 +223,7 @@ window.LF_TEXT = {
     w1: '1 月 1 日零点', w2: '页面加载时一次', w3: '点击按钮时', w4: 'Konami 秘籍', w5: '暗号',
     own: '用每位访客自己的语言问候', copy: '复制', copied: '已复制',
     opth: 'script 标签选项', oa: '属性', ow: '作用',
-    o1: '<code>midnight</code>、<code>load</code>、<code>click</code>、<code>konami</code>、<code>word:你的词</code>。多个用空格分隔。',
+    o1: '<code>midnight</code>、<code>load</code>、<code>click</code>、<code>konami</code>、<code>idle</code>、<code>word:你的词</code>。多个用空格分隔。',
     o2: '你的祝福，<code>|</code> 换行。默认是下面所选语言的新年祝福加年份。',
     o3: '祝福的语言：<code>zh</code>、<code>ja</code>……或 <code>visitor</code>，即每位访客自己的语言。默认使用页面语言（<code>&lt;html lang&gt;</code>）。',
     o4: '祝福的 CSS 字体，<code>$</code> 代表字号：<code>900 $ "My Brand"</code>。默认使用内置字形。',
@@ -237,7 +243,8 @@ window.LF_TEXT = {
     nt1: '1 月 1 日 00:00 为正开着页面的访客播放；1 月 1 日或 2 日打开页面的人还会看到一次。没有点击，所以是静音的。',
     nt2: '每位访客每天一次，页面加载 1.2 秒后播放。静音。', nt3: '任何带 data-letterflock 的元素都能触发，鸟群从点击处起飞。每个元素可以有自己的祝福。',
     nt4: '在页面任意位置输入 ↑ ↑ ↓ ↓ ← → ← → B A。', nt5: '在页面上（输入框以外）键入 2027 即可触发，也可以换成任何词。',
-    btn: '庆祝', f1: 'GitHub 源代码', f2: '字形：开源字体，', f3: '制作：'
+    btn: '庆祝', f1: 'GitHub 源代码', f2: '字形：开源字体，', f3: '制作：',
+    party: '开派对', phint: '<b>开派对：</b>松开鼠标等一会儿。你一动，它们就会跑回原位。', sh1: '鸟群', sh2: '办公室派对', w6: '没人碰页面时', nt6: '页面 20 秒没人碰就会开始。鼠标一动，字就跑回原位，装作什么都没发生。默认静音，加上 data-sound="on" 才有声音。', o12: '<code>flock</code>：字飞起来写出祝福。<code>party</code>：一直跳舞，直到有人动鼠标。', o13: '用于 <code>idle</code>：页面多少秒没人碰。默认 20。'
   },
   ja: {
     title: 'LetterFlock by AgentGid：ページの文字が「あけましておめでとう」を描く',
@@ -251,7 +258,7 @@ window.LF_TEXT = {
     w1: '1月1日の午前0時', w2: '読み込み時に一度', w3: 'ボタンのクリックで', w4: 'コナミコマンド', w5: '合言葉',
     own: '訪問者それぞれの言語であいさつする', copy: 'コピー', copied: 'コピーしました',
     opth: 'script タグの設定', oa: '属性', ow: 'はたらき',
-    o1: '<code>midnight</code>、<code>load</code>、<code>click</code>、<code>konami</code>、<code>word:合言葉</code>。複数はスペースで区切ります。',
+    o1: '<code>midnight</code>、<code>load</code>、<code>click</code>、<code>konami</code>、<code>idle</code>、<code>word:合言葉</code>。複数はスペースで区切ります。',
     o2: 'メッセージ。<code>|</code> で改行。初期値は下の言語の新年のあいさつと年です。',
     o3: 'あいさつの言語：<code>ja</code>、<code>en</code> など。<code>visitor</code> なら訪問者それぞれの言語。初期値はページの言語（<code>&lt;html lang&gt;</code>）です。',
     o4: 'メッセージの CSS フォント。<code>$</code> はサイズ：<code>900 $ "My Brand"</code>。初期値は同梱の書体です。',
@@ -271,7 +278,8 @@ window.LF_TEXT = {
     nt1: '1月1日 0:00 にページを開いている人に、また1月1日か2日に開いた人にも一度だけ再生します。クリックがないので無音です。',
     nt2: '訪問者ごとに1日1回、読み込みの1.2秒後に再生します。無音です。', nt3: 'data-letterflock のある要素なら何でも始められ、群れはクリックした場所から飛び立ちます。メッセージは要素ごとに変えられます。',
     nt4: 'ページのどこかで ↑ ↑ ↓ ↓ ← → ← → B A。', nt5: 'ページ上（入力欄の外）で 2027 と打つと始まります。好きな言葉に変えられます。',
-    btn: 'お祝いする', f1: 'GitHub のソース', f2: '書体：オープンフォント、', f3: '制作：'
+    btn: 'お祝いする', f1: 'GitHub のソース', f2: '書体：オープンフォント、', f3: '制作：',
+    party: '宴会', phint: '<b>宴会：</b>マウスから手を離して待ってください。動かすと、みんな慌てて元の場所へ戻ります。', sh1: '群れ', sh2: 'オフィスの宴会', w6: '誰も触っていないとき', nt6: '20秒間だれもページに触らないと始まります。マウスが動いた瞬間、文字は走って戻り、何もなかったふりをします。data-sound="on" を付けない限り無音です。', o12: '<code>flock</code>：文字が飛んでメッセージを描きます。<code>party</code>：誰かがマウスを動かすまで踊ります。', o13: '<code>idle</code> のとき、触られていない秒数。初期値は 20。'
   },
   hi: {
     title: 'LetterFlock by AgentGid: आपके पेज के अक्षर लिखते हैं नया साल मुबारक',
@@ -285,7 +293,7 @@ window.LF_TEXT = {
     w1: '1 जनवरी की आधी रात', w2: 'पेज खुलने पर एक बार', w3: 'बटन दबाने पर', w4: 'Konami कोड', w5: 'गुप्त शब्द',
     own: 'हर आगंतुक को उसकी भाषा में बधाई दें', copy: 'कॉपी', copied: 'कॉपी हुआ',
     opth: 'script टैग के विकल्प', oa: 'एट्रिब्यूट', ow: 'क्या करता है',
-    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:आपकाशब्द</code>। कई हों तो बीच में ख़ाली जगह दें।',
+    o1: '<code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>idle</code>, <code>word:आपकाशब्द</code>। कई हों तो बीच में ख़ाली जगह दें।',
     o2: 'आपका संदेश। <code>|</code> से नई पंक्ति। सामान्यतः नीचे की भाषा में बधाई और साल।',
     o3: 'बधाई की भाषा: <code>hi</code>, <code>ja</code>… या <code>visitor</code>, यानी हर आगंतुक की अपनी भाषा। सामान्यतः पेज की भाषा (<code>&lt;html lang&gt;</code>)।',
     o4: 'संदेश का CSS फ़ॉन्ट, <code>$</code> आकार की जगह है: <code>900 $ "My Brand"</code>। सामान्यतः साथ दिए गए अक्षर।',
@@ -305,7 +313,8 @@ window.LF_TEXT = {
     nt1: '1 जनवरी को 00:00 बजे चलता है अगर पेज खुला हो, और 1 या 2 जनवरी को पेज खोलने वालों के लिए एक बार फिर। बिना आवाज़, क्योंकि किसी ने क्लिक नहीं किया।',
     nt2: 'हर आगंतुक के लिए दिन में एक बार, पेज खुलने के 1.2 सेकंड बाद। बिना आवाज़।', nt3: 'data-letterflock वाला कोई भी एलिमेंट इसे शुरू करता है; झुंड क्लिक की जगह से उड़ता है। हर एक का अपना संदेश हो सकता है।',
     nt4: 'पेज पर कहीं भी ↑ ↑ ↓ ↓ ← → ← → B A।', nt5: 'पेज पर (फ़ॉर्म के बाहर) 2027 टाइप करने से शुरू होता है। कोई भी शब्द रख सकते हैं।',
-    btn: 'जश्न मनाएँ', f1: 'GitHub पर कोड', f2: 'अक्षर: मुक्त फ़ॉन्ट,', f3: 'निर्माता:'
+    btn: 'जश्न मनाएँ', f1: 'GitHub पर कोड', f2: 'अक्षर: मुक्त फ़ॉन्ट,', f3: 'निर्माता:',
+    party: 'पार्टी', phint: '<b>पार्टी:</b> माउस छोड़ें और थोड़ा रुकें। जैसे ही माउस हिलाएँगे, सब भागकर अपनी जगह लौटेंगे।', sh1: 'झुंड', sh2: 'ऑफ़िस पार्टी', w6: 'जब कोई पेज न छुए', nt6: '20 सेकंड तक कोई पेज न छुए तो शुरू होती है। माउस हिलते ही अक्षर भागकर अपनी जगह लौटते हैं और ऐसे दिखाते हैं जैसे कुछ हुआ ही नहीं। data-sound="on" के बिना आवाज़ नहीं।', o12: '<code>flock</code>: अक्षर उड़कर संदेश लिखते हैं। <code>party</code>: जब तक कोई माउस न हिलाए, नाचते हैं।', o13: '<code>idle</code> के लिए: कितने सेकंड पेज न छुआ जाए। सामान्यतः 20।'
   },
   ar: {
     title: 'LetterFlock من AgentGid: حروف صفحتك تكتب كل عام وأنتم بخير',
@@ -319,7 +328,7 @@ window.LF_TEXT = {
     w1: 'منتصف ليلة 1 يناير', w2: 'مرة عند فتح الصفحة', w3: 'عند النقر على زر', w4: 'رمز Konami', w5: 'كلمة سرية',
     own: 'هنّئ كل زائر بلغته', copy: 'نسخ', copied: 'تم النسخ',
     opth: 'خيارات وسم script', oa: 'الخاصية', ow: 'وظيفتها',
-    o1: '<code>midnight</code> و<code>load</code> و<code>click</code> و<code>konami</code> و<code>word:كلمتك</code>. افصل بينها بمسافة.',
+    o1: '<code>midnight</code> و<code>load</code> و<code>click</code> و<code>konami</code> و<code>idle</code> و<code>word:كلمتك</code>. افصل بينها بمسافة.',
     o2: 'رسالتك. <code>|</code> يبدأ سطرًا جديدًا. الافتراضي: التهنئة باللغة أدناه مع السنة.',
     o3: 'لغة التهنئة: <code>ar</code> أو <code>ja</code>… أو <code>visitor</code> أي لغة كل زائر. الافتراضي: لغة الصفحة (<code dir="ltr">&lt;html lang&gt;</code>).',
     o4: 'خط CSS للرسالة، و<code>$</code> مكان الحجم: <code dir="ltr">900 $ "My Brand"</code>. الافتراضي: الحروف المرفقة.',
@@ -339,6 +348,7 @@ window.LF_TEXT = {
     nt1: 'يعمل الساعة 00:00 يوم 1 يناير لمن كانت الصفحة مفتوحة لديه، ومرة أخرى لمن يفتحها يوم 1 أو 2 يناير. بلا صوت لأن أحدًا لم ينقر.',
     nt2: 'مرة في اليوم لكل زائر، بعد 1.2 ثانية من فتح الصفحة. بلا صوت.', nt3: 'أي عنصر فيه data-letterflock يبدأ العرض، ويطير السرب من موضع النقر. ولكل عنصر رسالته.',
     nt4: 'اضغط ↑ ↑ ↓ ↓ ← → ← → B A في أي مكان من الصفحة.', nt5: 'كتابة 2027 في الصفحة (خارج الحقول) تبدأ العرض. اختر أي كلمة تريد.',
-    btn: 'احتفل', f1: 'الكود على GitHub', f2: 'الحروف: خطوط مفتوحة،', f3: 'من صنع'
+    btn: 'احتفل', f1: 'الكود على GitHub', f2: 'الحروف: خطوط مفتوحة،', f3: 'من صنع',
+    party: 'حفلة', phint: '<b>حفلة:</b> اترك الفأرة وانتظر. ما إن تحركها حتى يركض الجميع إلى أماكنهم.', sh1: 'سرب', sh2: 'حفلة المكتب', w6: 'حين لا يلمس أحد الصفحة', nt6: 'تبدأ إذا لم يلمس أحد الصفحة 20 ثانية. ما إن تتحرك الفأرة حتى تعود الحروف راكضة وتتصرف كأن شيئًا لم يكن. بلا صوت إلا مع data-sound="on".', o12: '<code>flock</code>: تطير الحروف وتكتب الرسالة. <code>party</code>: ترقص حتى يحرك أحد الفأرة.', o13: 'مع <code>idle</code>: عدد الثواني دون لمس الصفحة. الافتراضي 20.'
   }
 };

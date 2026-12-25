@@ -1,6 +1,12 @@
 export interface LetterFlockOptions {
-  /** Message to write. `|` starts a new line. Default: "Happy New Year|<next year>" in December, the current year otherwise. */
-  text?: string;
+  /** 'flock': the letters fly and write the message (default). 'party': they dance until somebody moves the mouse. */
+  show?: 'flock' | 'party';
+  /** Message to write. `|` starts a new line. Default: a New Year greeting in `lang` and the year (next year in December). */
+  text?: string | null;
+  /** Language of the greeting: 'ja', 'pt-BR'... or 'visitor' for each visitor's own. Default: the language of the page. */
+  lang?: string | null;
+  /** Folder with the lf-*.woff2 files for scripts other than Latin, or the files themselves as { cyrl: base64 }. Default: fonts/ next to the script. */
+  fonts?: string | Record<string, string> | null;
   /** CSS font for the message, `$` stands for the size: '900 $ "My Brand"'. Default: the built-in display italic. */
   font?: string | null;
   /** Where to take letters from. Default: document.body */
@@ -17,8 +23,8 @@ export interface LetterFlockOptions {
   origin?: { x: number; y: number } | null;
   /** How dark the night over the page gets, 0..1. Default 0.94. */
   veil?: number;
-  /** Seconds the message stays. Default 2.6. */
-  hold?: number;
+  /** Seconds the message stays (default 2.6), or seconds of dancing if nobody moves (default 9). */
+  hold?: number | null;
   /** Highest device pixel ratio to draw at. Default 2. */
   maxDpr?: number;
   /** Small "LetterFlock" link in the corner while the message is shown. Default true. */
@@ -49,7 +55,14 @@ export interface LetterFlockApi {
   play(options?: LetterFlockOptions): LetterFlockPlay;
   stop(): void;
   isPlaying(): boolean;
-  defaultText(now?: Date): string;
+  /** The greeting and the year, for example 'С Новым годом|2027'. */
+  defaultText(now?: Date | null, lang?: string | null): string;
+  /** The language a greeting would use: 'visitor', a code, or nothing for the page's own. */
+  defaultLang(lang?: string | null): string;
+  /** The font file a message needs ('cyrl', 'hans', 'jpan', 'arab', 'deva'), or '' when the built-in letters are enough. */
+  fontFor(text?: string | null, lang?: string | null): string;
+  /** Codes of the languages with a built-in greeting. */
+  readonly languages: string[];
   readonly version: string;
 }
 
@@ -59,4 +72,6 @@ export declare const play: LetterFlockApi['play'];
 export declare const stop: LetterFlockApi['stop'];
 export declare const isPlaying: LetterFlockApi['isPlaying'];
 export declare const defaultText: LetterFlockApi['defaultText'];
+export declare const languages: LetterFlockApi['languages'];
+export declare const fontFor: LetterFlockApi['fontFor'];
 export declare const version: string;

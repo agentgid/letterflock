@@ -9,6 +9,7 @@
     var whenList = (ds.when || 'click').split(/[\s,]+/);
     var base = { text: ds.text || null, lang: ds.lang || null, sound: ds.sound !== 'off' };
     if (ds.fonts) base.fonts = ds.fonts;
+    if (ds.show) base.show = ds.show;
     if (ds.hold) base.hold = parseFloat(ds.hold);
     if (ds.veil) base.veil = parseFloat(ds.veil);
     if (ds.font) base.font = ds.font;
@@ -33,6 +34,13 @@
           var st = function () { if (once('newyear')) setTimeout(function () { go({ text: ds.text || defaultText(now, ds.lang), sound: false }); }, 1500); };
           if (d.readyState === 'complete') st(); else w.addEventListener('load', st);
         }
+      } else if (when === 'idle') {
+        // nobody touched the page for a while (20 seconds, or data-idle="60")
+        var wait = parseFloat(ds.idle || '20') * 1000, timer, arm = function () {
+          clearTimeout(timer); timer = setTimeout(function () { if (d.hidden || active) return arm(); play(Object.assign({}, base, { sound: ds.sound === 'on', idle: true })).then(arm); }, wait);
+        };
+        ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (e) { w.addEventListener(e, function () { if (!active) arm(); }, { passive: true, capture: true }); });
+        arm();
       } else if (when === 'konami') {
         var seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'], pos = 0;
         w.addEventListener('keydown', function (e) {
