@@ -1,23 +1,38 @@
   /* ------------------------------------------------------------------ page reading */
-  // on tall screens a long line is split at a space when that makes the letters clearly bigger
-  function wrapForScreen(lines, vw, vh) {
+  // on tall screens a long line is split when that makes the letters clearly bigger
+  var WIDE = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
+  function cut(s, lang) {                      // the best place to split: the space, or the word border, nearest to the middle
+    var mid = s.length / 2, at = -1, ends = [], k;
+    for (k = 3; k < s.length - 3; k++) if (s[k] === ' ') ends.push(k);      // short words stay with their neighbour
+    if (!ends.length && s.length > 3 && WIDE.test(s)) {
+      if (w.Intl && Intl.Segmenter) Array.from(new Intl.Segmenter(lang, { granularity: 'word' }).segment(s)).forEach(function (p) { if (p.index) ends.push(p.index); });
+      if (!ends.length) ends.push(Math.round(mid));
+    }
+    ends.forEach(function (e) { if (at < 0 || Math.abs(e - mid) < Math.abs(at - mid)) at = e; });
+    return at;
+  }
+  function wrapForScreen(lines, vw, vh, lang) {
+    function long(l) { for (var n = 0, i = 0; i < l.length; i++) n += WIDE.test(l[i]) ? 1.5 : 1; return n; }
     function size(ls) {
-      var widest = Math.max.apply(null, ls.map(function (l) { return l.length; }));
-      return Math.min(vw * 0.84 / (widest * 0.7), vh * 0.46 / (ls.length * 1.08));
+      return Math.min(vw * 0.84 / (Math.max.apply(null, ls.map(long)) * 0.7), vh * 0.46 / (ls.length * 1.08));
     }
     var cur = lines.slice();
     for (var guard = 0; guard < 3; guard++) {
       var bi = -1, bl = 0;
-      cur.forEach(function (l, i) { if (l.indexOf(' ') > 0 && l.length > bl) { bl = l.length; bi = i; } });
+      cur.forEach(function (l, i) { if (long(l) > bl && cut(l, lang) > 0) { bl = long(l); bi = i; } });
       if (bi < 0) break;
-      var l = cur[bi], mid = l.length / 2, at = -1;
-      for (var k = 0; k < l.length; k++) if (l[k] === ' ' && (at < 0 || Math.abs(k - mid) < Math.abs(at - mid))) at = k;
-      var next = cur.slice(0, bi).concat([l.slice(0, at).trim(), l.slice(at + 1).trim()], cur.slice(bi + 1));
+      var l = cur[bi], at = cut(l, lang);
+      var next = cur.slice(0, bi).concat([l.slice(0, at).trim(), l.slice(at).trim()], cur.slice(bi + 1));
       if (size(next) > size(cur) * 1.3) cur = next; else break;
     }
     return cur;
   }
 
+  // Arabic and Indic letters change shape next to each other, so there a whole word is one "letter"
+  var JOINED = /^[\u0600-\u074f\u0750-\u077f\u08a0-\u0dff\u200c\u200d\ufb50-\ufdff\ufe70-\ufefc]+/;
+  var MARK = /[\u0300-\u036f\u0483-\u0489\u0591-\u05c7\u0e31-\u1fff\u200d\u20d0-\u20ff\u3099\u309a\ufe00-\ufe0f\ud83c]/;
+  // a letter and everything that sits on it: accents, vowel signs, emoji sequences
+  var CLUSTER = /^(?:[\u{1f1e6}-\u{1f1ff}]{2}|[\s\S](?:[\p{M}\ufe0f\u{1f3fb}-\u{1f3ff}]|\u200d[\s\S])*)/u;
   var measureCtx = null;
   function* harvestGen(rootEl, opt) {
     var vw = w.innerWidth, vh = w.innerHeight;
@@ -43,7 +58,7 @@
       for (var p = el; p && p !== d.documentElement; p = p.parentElement || (p.getRootNode && p.getRootNode().host) || null) {
         if (SKIP_TAGS[p.tagName] || p.isContentEditable || (p.hasAttribute && p.hasAttribute('data-letterflock-ignore'))) { ok = false; break; }
       }
-      if (ok && (cs.visibility !== 'visible' || parseFloat(cs.opacity) === 0)) ok = false;
+      if (ok && (cs.visibility !== 'visible' || parseFloat(cs.opacity) === 0 || cs.writingMode !== 'horizontal-tb')) ok = false;
       var color = parseColor(cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? cs.webkitTextFillColor : cs.color);
       if (!color || color.a < 0.35) ok = false;
       var size = parseFloat(cs.fontSize);
@@ -96,15 +111,18 @@
       if (clip && (clip.r - clip.l < 2 || clip.b - clip.t < 2)) continue;
       var prevSpace = true;
       for (var i = 0; i < text.length; i++) {
-        var cp = text.codePointAt(i), len = cp > 0xffff ? 2 : 1, ch = text.substr(i, len);
-        if (/\s/.test(ch)) { prevSpace = true; i += len - 1; continue; }
-        if (/[\u0300-\u036f\u200b-\u200f\ufe0f]/.test(ch)) { i += len - 1; continue; }
+        var code = text.charCodeAt(i), ch = text[i];
+        if (/\s/.test(ch)) { prevSpace = true; continue; }
+        if (code === 0x200b || code === 0x200e || code === 0x200f) continue;
+        if (code >= 0x600 && code < 0xe00 || code >= 0xfb50 && code < 0xff00) { var jm = JOINED.exec(text.substr(i, 80)); if (jm) ch = jm[0]; }
+        if (ch.length === 1 && (code >= 0xd800 && code < 0xe000 || MARK.test(text[i + 1]))) ch = CLUSTER.exec(text.substr(i, 24))[0];
+        var len = ch.length;
         range.setStart(node, i); range.setEnd(node, i + len);
         var rects = range.getClientRects();
         var r = rects[0];
         var startSpace = prevSpace; prevSpace = false;
         i += len - 1;
-        if (!r || r.width < 0.5 || r.height < 3) continue;
+        if (!r || r.width < 0.5 || r.height < 3 || len > 1 && rects.length > 1 && rects[rects.length - 1].top > r.bottom - 1) continue;
         if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
         if (clip) {
           var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;

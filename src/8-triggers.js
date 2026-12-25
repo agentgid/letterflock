@@ -7,14 +7,15 @@
     if (!el || !el.hasAttribute('data-when') && !el.hasAttribute('data-text')) return;
     var ds = el.dataset;
     var whenList = (ds.when || 'click').split(/[\s,]+/);
-    var base = { text: ds.text || defaultText(), sound: ds.sound !== 'off' };
+    var base = { text: ds.text || null, lang: ds.lang || null, sound: ds.sound !== 'off' };
+    if (ds.fonts) base.fonts = ds.fonts;
     if (ds.hold) base.hold = parseFloat(ds.hold);
     if (ds.veil) base.veil = parseFloat(ds.veil);
     if (ds.font) base.font = ds.font;
     if (ds.credit === 'off') base.credit = false;
     var until = ds.until;
     if (until && new Date() > new Date(until + 'T23:59:59')) return;
-    var storeKey = 'letterflock:' + location.pathname + ':' + base.text;
+    var storeKey = 'letterflock:' + location.pathname + ':' + (base.text || defaultText(null, base.lang));
     function once(tag) {
       try { var k = storeKey + ':' + tag + ':' + new Date().toDateString(); if (localStorage.getItem(k)) return false; localStorage.setItem(k, '1'); } catch (e) {}
       return true;
@@ -27,9 +28,9 @@
       } else if (when === 'midnight') {
         var now = new Date(), ny = new Date(now.getFullYear() + 1, 0, 1);
         var ms = ny - now;
-        if (ms < 8 * 86400000) setTimeout(function () { go({ text: 'Happy New Year|' + ny.getFullYear(), sound: false }); }, ms);
+        if (ms < 8 * 86400000) setTimeout(function () { go({ text: ds.text || defaultText(ny, ds.lang), sound: false }); }, ms);
         if (now.getMonth() === 0 && now.getDate() <= 2) {
-          var st = function () { if (once('newyear')) setTimeout(function () { go({ text: 'Happy New Year|' + now.getFullYear(), sound: false }); }, 1500); };
+          var st = function () { if (once('newyear')) setTimeout(function () { go({ text: ds.text || defaultText(now, ds.lang), sound: false }); }, 1500); };
           if (d.readyState === 'complete') st(); else w.addEventListener('load', st);
         }
       } else if (when === 'konami') {
@@ -63,5 +64,8 @@
     else autoInit(currentScript);
   }
 
-  return { play: play, stop: stop, version: VERSION, isPlaying: function () { return !!active; }, defaultText: defaultText };
+  return { play: play, stop: stop, version: VERSION, isPlaying: function () { return !!active; }, defaultText: defaultText, defaultLang: pickLang,
+    // the font file a message needs ('cyrl'), or '' when the built-in letters are enough
+    fontFor: function (text, lang) { var s = scriptOf(text || defaultText(null, lang), pickLang(lang)); return s && s.file ? s.id.toLowerCase() : ''; },
+    languages: Object.keys(HELLO).filter(function (k) { return k !== 'zh-hant'; }) };
 });

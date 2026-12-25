@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const page_url = 'file://' + resolve(here, 'page.html');
+const url = (name) => 'file://' + resolve(here, name);
 const lib = resolve(here, '../dist/letterflock.min.js');
 // software WebGL, so the test runs on machines without a graphics card
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -26,7 +26,7 @@ async function differ(browser, a, b) {
   return n;
 }
 
-async function run(name, { motion = 'no-preference', chrome = args, before = () => {}, quiet = true }) {
+async function run(name, { motion = 'no-preference', chrome = args, before = () => {}, quiet = true, file = 'page.html', play = { text: 'Happy|2027' }, expect = null, slack = 20 }) {
   const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + name + ': ' + msg); if (!cond) failed++; };
   const browser = await chromium.launch({ args: chrome });
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, reducedMotion: motion });
@@ -34,20 +34,25 @@ async function run(name, { motion = 'no-preference', chrome = args, before = () 
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (/LetterFlock/.test(m.text())) errors.push(m.text()); });
   const shot = () => page.screenshot({ caret: 'initial' });   // the default hides carets by editing style attributes
-  await page.goto(page_url);
+  await page.goto(url(file));
+  await page.evaluate(() => document.fonts.ready);
   await page.evaluate(before);
   await page.addScriptTag({ path: lib });
   const html = await page.evaluate(() => document.documentElement.outerHTML);
   const first = await shot();
-  const started = await page.evaluate(async () => {
-    window.__run = LetterFlock.play({ manual: true, seed: 3, text: 'Happy|2027' });
+  const started = await page.evaluate(async ([o, fonts]) => {
+    window.__run = LetterFlock.play({ manual: true, seed: 3, fonts, ...o });
     return __run.controller.ready;
-  });
+  }, [play, url('../fonts/')]);
   ok(started, 'starts in manual mode');
+  if (expect) {
+    const got = await page.evaluate(() => { const s = __run.controller.show; return s.lines.join(' ') + ' ' + (s.script ? [...document.fonts].find((f) => f.family.replace(/"/g, '') === 'LF Display ' + s.script.id)?.status : 'built in'); });
+    ok(got === expect, 'writes ' + expect + (got === expect ? '' : ', got ' + got));
+  }
   if (!quiet) {
     await page.evaluate(() => __run.controller.step(0.0001));
     const off = await differ(browser, first, await shot());
-    ok(off < 20, 'the canvas takes over without a visible change (' + off + ' pixels off)');
+    ok(off < slack, 'the canvas takes over without a visible change (' + off + ' pixels off)');
   }
   const up = await page.evaluate((n) => { for (let i = 0; i < n; i++) __run.controller.step(0.1); return { canvas: !!document.querySelector('canvas'), quiet: !document.querySelector('canvas') || !(window.CSS && CSS.highlights && CSS.highlights.has('letterflock-hide')) }; }, quiet ? 15 : 80);
   ok(up.canvas, 'canvas is up during the show');
@@ -67,6 +72,15 @@ await Promise.all([
   run('reduced motion', { motion: 'reduce' }),
   run('no Highlight API', { before: () => { delete window.Highlight; } }),
   run('no WebGL', { chrome: ['--disable-3d-apis'] }),
+]);
+// a page in ten scripts must take off and land without a visible change; greetings come in the right words and font
+const year = new Date().getFullYear() + (new Date().getMonth() === 11);
+await Promise.all([
+  // right-to-left letters sit on finer sub-pixel positions than the quarter steps used here, hence a softer edge
+  run('many scripts', { quiet: false, slack: 700, file: 'scripts.html', play: { lang: 'ar' }, expect: 'كل عام وأنتم بخير ' + year + ' loaded' }),
+  run('hindi, calm', { motion: 'reduce', play: { lang: 'hi-IN' }, expect: 'नया साल मुबारक ' + year + ' loaded' }),
+  run('ukrainian page', { motion: 'reduce', play: {}, before: () => { document.documentElement.lang = 'uk'; }, expect: 'З Новим роком ' + year + ' loaded' }),
+  run('unknown language', { motion: 'reduce', play: { lang: 'xx' }, expect: 'Happy New Year ' + year + ' built in' }),
 ]);
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all passed');

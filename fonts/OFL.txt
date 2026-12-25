@@ -1,4 +1,20 @@
+Files in this folder are renamed subsets of these fonts:
+
+lf-display.woff2, lf-cyrl.woff2 (Playfair Display Black Italic)
 Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display"
+
+lf-hans.woff2 (Ma Shan Zheng)
+Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+
+lf-jpan.woff2 (Shippori Mincho B1 ExtraBold)
+Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
+
+lf-arab.woff2 (Rakkas)
+Copyright 2016 Zeynep Akay
+
+lf-deva.woff2 (Rozha One)
+Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

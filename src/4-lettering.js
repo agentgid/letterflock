@@ -1,18 +1,69 @@
   /* ------------------------------------------------------------------ the lettering */
-  // fonts/lf-display.woff2, put here by the build
+  // Latin letters travel inside the script (fonts/lf-display.woff2, put here by the build). Every other script has
+  // one small file in fonts/, fetched only when a message needs it. Without it the message uses the visitor's own fonts.
   var FONT = '%FONT%';
-  var FACE = 'LF Display', fontReady = null;
-  function loadFont() {
-    if (fontReady) return fontReady;
-    fontReady = new Promise(function (res) {
+  var CDN = 'https://cdn.jsdelivr.net/gh/agentgid/letterflock@' + VERSION + '/dist/fonts/';
+  var SCRIPTS = [
+    { id: 'Arab', re: /[\u0600-\u06ff]/, sys: '"Geeza Pro","Noto Naskh Arabic","Traditional Arabic"' },
+    { id: 'Deva', re: /[\u0900-\u097f]/, sys: '"Kohinoor Devanagari","Noto Serif Devanagari","Nirmala UI"' },
+    { id: 'Jpan', re: /[\u3040-\u30ff]/, sys: '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP"', has: '%JPAN%' },
+    { id: 'Hans', re: /[\u3400-\u9fff]/, sys: '"Kaiti SC","STKaiti","KaiTi","Noto Serif SC","Noto Serif CJK SC"', has: '%HANS%' },
+    { id: 'Cyrl', re: /[\u0400-\u045f\u0490\u0491]/, sys: '', slant: 1 }
+  ];
+  var FACE = 'LF Display', faces = {};
+  function scriptOf(text, lang) {
+    for (var i = 0; i < SCRIPTS.length; i++) {
+      var S = SCRIPTS[i];
+      if (!S.re.test(text)) continue;
+      if (S.id === 'Hans' && lang === 'ja') S = SCRIPTS[i - 1];
+      // Chinese and Japanese files hold the characters of greetings; a text with any other character is set in a system font as a whole
+      var full = !S.has || Array.from(text).every(function (c) { return !/[\u3400-\u9fff]/.test(c) || S.has.indexOf(c) >= 0; });
+      return { id: S.id, sys: S.sys, slant: S.slant, file: full };
+    }
+    return null;
+  }
+  // every face is registered as black, so the browser never fakes a bold or a slant on top of it
+  function face(name, src, slant, features) {
+    if (!faces[name]) faces[name] = new Promise(function (res) {
       try {
-        var bin = atob(FONT), u8 = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        var f = new FontFace(FACE, u8.buffer, { weight: '900', style: 'italic', featureSettings: '"lnum"' });
-        f.load().then(function () { d.fonts.add(f); res(); }, function () { res(); });
-      } catch (e) { res(); }
+        var f = new FontFace(name, src, { weight: '900', style: slant ? 'italic' : 'normal', featureSettings: features || 'normal' });
+        f.load().then(function () { d.fonts.add(f); res(true); }, function () { delete faces[name]; res(false); });
+      } catch (e) { res(false); }
     });
-    return fontReady;
+    return faces[name];
+  }
+  function bytes(b64) {
+    var bin = atob(b64), u8 = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8.buffer;
+  }
+  function loadFont(script, base) {
+    var all = [face(FACE, bytes(FONT), true, '"lnum"')], own = currentScript && currentScript.src, id = script && script.file && script.id.toLowerCase();
+    // a bookmarklet brings the file along as { cyrl: base64 }, because many sites do not allow fonts from elsewhere
+    if (id && base && base[id]) all.push(face(FACE + ' ' + script.id, bytes(base[id]), script.slant));
+    else if (id) {
+      if (typeof base !== 'string') base = '';
+      base = base || (own ? own.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + 'fonts/' : CDN);
+      var url = base.replace(/\/?$/, '/') + 'lf-' + id + '.woff2';
+      all.push(Promise.race([face(FACE + ' ' + script.id, 'url("' + new URL(url, location.href).href + '")', script.slant),
+        new Promise(function (res) { setTimeout(res, 3000); })]));
+    }
+    return Promise.all(all);
+  }
+  function messageFont(f, script) {
+    if (f) return f.indexOf('$') < 0 ? '900 $ ' + f : f;
+    var own = script && script.file ? '"' + FACE + ' ' + script.id + '",' : '', sys = script && script.sys ? script.sys + ',' : '';
+    return (script && !script.slant ? 'normal' : 'italic') + ' 900 $ ' + (script && script.id === 'Hans' ? own + '"' + FACE + '",' : '"' + FACE + '",' + own) + sys + 'Georgia,"Times New Roman",serif';
+  }
+  // what a reader sees as one letter: accents, vowel signs and joined marks stay with their base
+  function clusters(s, lang) {
+    if (w.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter(lang || 'en').segment(s)).map(function (p) { return p.segment; });
+    return Array.from(s);
+  }
+  var RTL = /^[^A-Za-z\u00c0-\u058f\u0900-\ufb1c]*[\u0590-\u08ff\ufb1d-\ufefc]/;      // the first letter runs from right to left
+  function pen(x, line) {
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.direction = line.rtl ? 'rtl' : 'ltr';
   }
 
   // 32-bit to 16-bit floats, so the graphics card gets the field as is
@@ -27,8 +78,9 @@
     var x = d.createElement('canvas').getContext('2d');
     x.font = font.replace('$', '200px');
     var L = lines.map(function (s) {
+      var rtl = RTL.test(s); pen(x, { rtl: rtl });
       var m = x.measureText(s);
-      return { s: s, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, l: m.actualBoundingBoxLeft, a: m.actualBoundingBoxAscent, b: m.actualBoundingBoxDescent };
+      return { s: s, rtl: rtl, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, l: m.actualBoundingBoxLeft, a: m.actualBoundingBoxAscent, b: m.actualBoundingBoxDescent };
     });
     var maxW = vw * (vw > vh ? 0.78 : 0.86), maxH = vh * (vw > vh ? 0.55 : 0.5);
     var base = Math.min.apply(null, L.map(function (l) { return maxW / l.w; }));
@@ -43,22 +95,24 @@
 
   function* letteringGen(lay, vw, vh, rand, want) {
     var c = d.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
-    var face = function (s) { return lay.font.replace('$', s + 'px'); }, L = lay.L, W = lay.W, th = lay.th, gap = lay.gap;
+    var sized = function (s) { return lay.font.replace('$', s + 'px'); }, L = lay.L, W = lay.W, th = lay.th, gap = lay.gap;
     var pad = 26, q = Math.min(1.6, 1500 / (W + pad * 2));
     var cw = Math.ceil((W + pad * 2) * q), ch = Math.ceil((th + pad * 2) * q);
     var X0 = vw / 2 - W / 2 - pad, Y0 = lay.cy - th / 2 - pad;
     c.width = cw; c.height = ch;
-    x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#fff';
     var groups = [], y = pad, word = 0;
     L.forEach(function (l, li) {
       if (li) y += gap * 200 * l.k;
       var fs = 200 * l.k, bx = pad + (W - l.w * l.k) / 2 + l.l * l.k, by = y + l.a * l.k;
-      x.setTransform(q, 0, 0, q, 0, 0); x.font = face(fs.toFixed(2)); x.fillText(l.s, bx, by);
-      for (var i = 0; i < l.s.length; i++) {
-        if (l.s[i] === ' ') { word++; continue; }
-        var x0 = bx + x.measureText(l.s.slice(0, i)).width, x1 = bx + x.measureText(l.s.slice(0, i + 1)).width;
+      x.setTransform(q, 0, 0, q, 0, 0); x.font = sized(fs.toFixed(2)); pen(x, l); x.fillText(l.s, bx, by);
+      var full = x.measureText(l.s).width, done = '', gone = 0;
+      clusters(l.s).forEach(function (ch) {
+        var from = gone; done += ch; gone = x.measureText(done).width;
+        if (ch === ' ') { word++; return; }
+        var x0 = bx + (l.rtl ? full - gone : from), x1 = bx + (l.rtl ? full - from : gone);
         groups.push({ x0: x0, x1: x1, y0: y, y1: y + (l.a + l.b) * l.k, cx: X0 + (x0 + x1) / 2, cy: Y0 + y + (l.a + l.b * 0.3) * l.k / 2, line: li, word: word });
-      }
+      });
       word++;
       l.y0 = y; y += (l.a + l.b) * l.k; l.y1 = y;
     });

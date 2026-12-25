@@ -47,7 +47,7 @@
     for (i = 0; i < list.length; i++) {
       s = list[i]; if (s.y + s.h > H) { s.bad = true; continue; }
       g.font = deviceFont(s.L.st.font, dpr); g.fillStyle = s.L.st.color;
-      g.fillText(s.L.disp, s.x + s.ox + s.fx, s.y + s.oy);
+      pen(g, { rtl: RTL.test(s.L.disp) }); g.fillText(s.L.disp, s.x + s.ox + s.fx, s.y + s.oy);
       if (i % 220 === 219) yield;
     }
     return { canvas: c, w: W, h: H, looks: list.length };

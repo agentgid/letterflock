@@ -13,16 +13,30 @@
 <meta name="theme-color" content="#ffffff">
 <style>
   @font-face { font-family: "LF Display"; src: url("lf-display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+  @font-face { font-family: "LF Cyrl"; src: url("fonts/lf-cyrl.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+  @font-face { font-family: "LF Arab"; src: url("fonts/lf-arab.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "LF Deva"; src: url("fonts/lf-deva.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "LF Hans"; src: url("fonts/lf-hans.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "LF Jpan"; src: url("fonts/lf-jpan.woff2") format("woff2"); font-weight: 900; font-display: swap; }
   /* the page is day; the show brings its own night */
   :root {
     --bg: #fff; --panel: #f5f6fb; --line: #dfe2ef;
     --ink: #141837; --ink-2: #434969; --muted: #6a7092;
     --gold: #f3b53f; --blue: #2f4fd8; --rose: #d63f63;
     --dusk: linear-gradient(100deg, #ffb070 0%, #f0647a 32%, #7a3f9c 64%, #1a1d52 100%);
-    --display: "LF Display", Georgia, serif;
+    --display: "LF Display", "LF Cyrl", Georgia, serif; --slant: italic; --lead: 1;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   }
+  :lang(ar) { --display: "LF Arab", "LF Display", serif; --slant: normal; --lead: 1.25; }
+  :lang(hi) { --display: "LF Deva", "LF Display", serif; --slant: normal; --lead: 1.25; }
+  :lang(zh), :lang(ja) { --display: var(--sans); --slant: normal; --lead: 1.2; }
+  :lang(zh) h1 em { font-family: "LF Hans", serif; font-size: 1.25em; }
+  :lang(ja) h1 em { font-family: "LF Jpan", serif; }
+  :lang(zh) h1, :lang(ja) h1 { font-size: clamp(38px, 6.6vw, 82px); }
+  :lang(ar) h1, :lang(hi) h1, :lang(ru) h1, :lang(uk) h1, :lang(de) h1, :lang(fr) h1 { font-size: clamp(42px, 7.4vw, 92px); }
+  .code, .bm-row .bm, .logo { direction: ltr; }
+  .code { text-align: left; }
   * { box-sizing: border-box; }
   html { background: var(--bg); color-scheme: light; }
   body { margin: 0; font: 17px/1.6 var(--sans); color: var(--ink-2); background: var(--bg); }
@@ -31,14 +45,14 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .logo { font: italic 900 25px/1 var(--display); color: var(--ink); }
-  .logo a { font: 500 15px/1 var(--sans); color: var(--ink-2); margin-left: 4px; }
+  .logo { font: italic 900 25px/1 "LF Display", Georgia, serif; color: var(--ink); }
+  .logo a { font: 500 15px/1 var(--sans); color: var(--ink-2); margin-inline-start: 4px; }
   nav { display: flex; gap: 22px; font-size: 15px; }
   nav a { color: var(--ink-2); }
 
   .hero { padding: 64px 0 60px; }
-  h1 { font: italic 900 clamp(46px, 8.4vw, 104px)/1 var(--display); color: var(--ink); margin: 0 0 30px; text-wrap: balance; }
-  h1 em { font-style: inherit; display: table; background: var(--dusk); padding: .1em .2em .2em .16em; margin: .16em 0 0 -.06em; color: #ffe9bd; border-radius: .12em; }
+  h1 { font: var(--slant) 900 clamp(46px, 8.4vw, 104px)/var(--lead) var(--display); color: var(--ink); margin: 0 0 30px; text-wrap: balance; }
+  h1 em { font-style: inherit; display: table; background: var(--dusk); padding: .1em .2em .2em .16em; margin: .16em 0 0; margin-inline-start: -.06em; color: #ffe9bd; border-radius: .12em; }
   .lead { font-size: 20px; max-width: 740px; margin: 0 0 34px; }
   .lead b { color: var(--ink); font-weight: 650; }
 
@@ -50,11 +64,16 @@
   .btn:hover { filter: brightness(1.06); }
   .btn:focus-visible, .chip:focus-visible, .copy:focus-visible, .bm:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
   .toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--ink-2); user-select: none; }
+  .langs { display: flex; flex-wrap: wrap; gap: 4px; margin: 20px 0 0; margin-inline-start: -10px; }
+  .langs button { font: 600 16px/1 var(--sans); color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: 10px 12px; cursor: pointer; }
+  .langs button:hover { background: var(--panel); }
+  .langs button[aria-pressed=true] { background: #1a1d52; color: #ffe9bd; }
+  .langs button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   .hint { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
   .hint code { color: var(--ink-2); }
 
   section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font: italic 900 44px/1.1 var(--display); color: var(--ink); margin: 0 0 14px; }
+  h2 { font: var(--slant) 900 44px/1.15 var(--display); color: var(--ink); margin: 0 0 14px; }
   h3 { font: 650 17px/1.3 var(--sans); color: var(--ink); margin: 26px 0 10px; }
   p { margin: 0 0 14px; }
   .muted { color: var(--muted); font-size: 14px; }
@@ -74,13 +93,13 @@
   .t { color: #1b6e3c; } .a { color: #2f4fd8; } .s { color: #8a3b12; } .k { color: #a3246b; } .c { color: var(--muted); } .n { color: #8a5a00; }
 
   table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
-  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th, td { text-align: start; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--ink); font-weight: 650; }
   td code, p code, li code { font: 14px/1 var(--mono); color: #6a2f8c; }
 
   .steps { counter-reset: s; list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px 40px; }
-  .steps li { counter-increment: s; padding-left: 46px; position: relative; }
-  .steps li::before { content: counter(s); position: absolute; left: 0; top: -.12em; font: italic 900 38px/1 var(--display); color: var(--rose); }
+  .steps li { counter-increment: s; padding-inline-start: 46px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: -.12em; font: italic 900 38px/1 var(--display); color: var(--rose); }
   .steps b { color: var(--ink); }
 
   video { width: 100%; border-radius: 12px; background: #070b20; display: block; }
@@ -94,61 +113,65 @@
   <header>
     <div class="logo">LetterFlock <a href="https://agentgid.com">by AgentGid</a></div>
     <nav>
-      <a href="#embed">Add to your site</a>
-      <a href="#how">How it works</a>
+      <a href="#embed" data-i="n1">Add to your site</a>
+      <a href="#how" data-i="n2">How it works</a>
       <a href="https://github.com/agentgid/letterflock">GitHub</a>
     </nav>
   </header>
 
   <div class="hero">
-    <h1>Your page's own letters say <em>Happy New Year</em></h1>
-    <p class="lead">Dusk falls, every letter on the screen takes off like a starling, and the flock writes your message in gold. Then it goes off as fireworks and <b>every letter lands back exactly where it was</b>. One script tag, open source, nothing in your markup changes.</p>
+    <h1><span data-i="h1">Your page's own letters say</span> <em id="hello">Happy New Year</em></h1>
+    <p class="lead" data-i="lead">Dusk falls, every letter on the screen takes off like a starling, and the flock writes your message in gold. Then it goes off as fireworks and <b>every letter lands back exactly where it was</b>. One script tag, open source, nothing in your markup changes.</p>
     <div class="try">
       <input type="text" id="msg" value="Happy New Year|2027" aria-label="Your message" spellcheck="false" maxlength="60">
-      <button class="btn" id="fly" type="button">✦ Fly</button>
-      <label class="toggle"><input type="checkbox" id="snd" checked> sound</label>
+      <button class="btn" id="fly" type="button">✦ <span data-i="fly">Fly</span></button>
+      <label class="toggle"><input type="checkbox" id="snd" checked> <span data-i="snd">sound</span></label>
     </div>
-    <p class="hint">Use <code>|</code> for a new line. Press <code>Esc</code> or click anywhere to land them early.</p>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+    <p class="hint" data-i="hint">Use <code>|</code> for a new line. Press <code>Esc</code> or click anywhere to land them early.</p>
   </div>
 
   <section id="bookmarklet">
-    <h2>Try it on any website</h2>
-    <p>Drag the button to your bookmarks bar, open any site, click the bookmark. It flies your message from the box above.</p>
+    <h2 data-i="tryh">Try it on any website</h2>
+    <p data-i="tryp">Drag the button to your bookmarks bar, open any site, click the bookmark. It flies your message from the box above.</p>
     <div class="bm-row">
       <a class="bm" id="bm" href="#" title="Drag me to your bookmarks bar"><b>✦</b> LetterFlock</a>
-      <span class="muted">Runs only in your tab and sends nothing anywhere. Some sites block bookmarklets.</span>
+      <span class="muted" data-i="tryn">Runs only in your tab and sends nothing anywhere. Some sites block bookmarklets.</span>
     </div>
   </section>
 
   <section id="embed">
-    <h2>Put it on your site</h2>
-    <p>Pick when it should happen. You can combine triggers: <code>data-when="midnight konami"</code>.</p>
+    <h2 data-i="embh">Put it on your site</h2>
+    <p data-i="embp">Pick when it should happen. You can combine triggers: <code>data-when="midnight konami"</code>.</p>
     <div class="chips" role="group" aria-label="Trigger">
-      <button class="chip" data-w="midnight" aria-pressed="true">At midnight on Jan 1</button>
-      <button class="chip" data-w="load" aria-pressed="false">Once on page load</button>
-      <button class="chip" data-w="click" aria-pressed="false">On a button click</button>
-      <button class="chip" data-w="konami" aria-pressed="false">Konami code</button>
-      <button class="chip" data-w="word" aria-pressed="false">Secret word</button>
+      <button class="chip" data-w="midnight" aria-pressed="true" data-i="w1">At midnight on Jan 1</button>
+      <button class="chip" data-w="load" aria-pressed="false" data-i="w2">Once on page load</button>
+      <button class="chip" data-w="click" aria-pressed="false" data-i="w3">On a button click</button>
+      <button class="chip" data-w="konami" aria-pressed="false" data-i="w4">Konami code</button>
+      <button class="chip" data-w="word" aria-pressed="false" data-i="w5">Secret word</button>
     </div>
-    <div class="code"><button class="copy" data-copy="snippet">Copy</button><pre id="snippet"></pre></div>
+    <p><label class="toggle"><input type="checkbox" id="own"> <span data-i="own">Greet every visitor in their own language</span></label></p>
+    <div class="code"><button class="copy" data-copy="snippet" data-i="copy">Copy</button><pre id="snippet"></pre></div>
     <p class="muted" id="snippet-note" style="margin-top:12px"></p>
 
-    <h3>Script tag options</h3>
+    <h3 data-i="opth">Script tag options</h3>
     <table>
-      <tr><th>Attribute</th><th>What it does</th></tr>
-      <tr><td><code>data-when</code></td><td><code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:yourword</code>. Space-separated for several.</td></tr>
-      <tr><td><code>data-text</code></td><td>Your message. <code>|</code> starts a new line. Default: Happy New Year and the year.</td></tr>
-      <tr><td><code>data-font</code></td><td>A CSS font for the message, <code>$</code> stands for the size: <code>900 $ "My Brand"</code>. Default: the built-in display italic.</td></tr>
-      <tr><td><code>data-delay</code></td><td>For <code>load</code>: milliseconds to wait first. Default 1200.</td></tr>
-      <tr><td><code>data-hold</code></td><td>Seconds the message stays. Default 2.6.</td></tr>
-      <tr><td><code>data-veil</code></td><td>How dark the night over the page gets, 0 to 1. Default 0.94.</td></tr>
-      <tr><td><code>data-sound</code></td><td><code>off</code> to mute the click, Konami and word triggers. Load and midnight are always silent.</td></tr>
-      <tr><td><code>data-until</code></td><td>A date like <code>2027-01-15</code>: after it the script does nothing, so you can forget it on the page.</td></tr>
-      <tr><td><code>data-credit</code></td><td><code>off</code> hides the small LetterFlock by AgentGid link shown in the corner while the message is up.</td></tr>
+      <tr><th data-i="oa">Attribute</th><th data-i="ow">What it does</th></tr>
+      <tr><td><code>data-when</code></td><td data-i="o1"><code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:yourword</code>. Space-separated for several.</td></tr>
+      <tr><td><code>data-text</code></td><td data-i="o2">Your message. <code>|</code> starts a new line. Default: the greeting in the language below and the year.</td></tr>
+      <tr><td><code>data-lang</code></td><td data-i="o3">Language of the greeting: <code>en</code>, <code>ja</code>… or <code>visitor</code>, each visitor's own. Default: the language of the page (<code>&lt;html lang&gt;</code>).</td></tr>
+      <tr><td><code>data-font</code></td><td data-i="o4">A CSS font for the message, <code>$</code> stands for the size: <code>900 $ "My Brand"</code>. Default: the lettering that comes with it.</td></tr>
+      <tr><td><code>data-delay</code></td><td data-i="o5">For <code>load</code>: milliseconds to wait first. Default 1200.</td></tr>
+      <tr><td><code>data-hold</code></td><td data-i="o6">Seconds the message stays. Default 2.6.</td></tr>
+      <tr><td><code>data-veil</code></td><td data-i="o7">How dark the night over the page gets, 0 to 1. Default 0.94.</td></tr>
+      <tr><td><code>data-sound</code></td><td data-i="o8"><code>off</code> mutes it. Load and midnight are always silent.</td></tr>
+      <tr><td><code>data-until</code></td><td data-i="o9">A date like <code>2027-01-15</code>: after it the script does nothing, so you can forget it on the page.</td></tr>
+      <tr><td><code>data-credit</code></td><td data-i="o10"><code>off</code> hides the small LetterFlock by AgentGid link in the corner.</td></tr>
+      <tr><td><code>data-fonts</code></td><td data-i="o11">Folder with the <code>lf-*.woff2</code> fonts when you host the script yourself. Default: <code>fonts/</code> next to the script.</td></tr>
     </table>
 
-    <h3>From JavaScript</h3>
-    <div class="code"><button class="copy" data-copy="js">Copy</button><pre id="js"><span class="c">// npm install github:agentgid/letterflock</span>
+    <h3 data-i="jsh">From JavaScript</h3>
+    <div class="code"><button class="copy" data-copy="js" data-i="copy">Copy</button><pre id="js"><span class="c">// npm install github:agentgid/letterflock</span>
 <span class="k">import</span> LetterFlock <span class="k">from</span> <span class="s">'letterflock'</span>;
 
 LetterFlock.<span class="a">play</span>({
@@ -158,7 +181,7 @@ LetterFlock.<span class="a">play</span>({
 }).<span class="a">then</span>(() =&gt; console.<span class="a">log</span>(<span class="s">'every letter is home'</span>));</pre></div>
 
     <h3>React</h3>
-    <div class="code"><button class="copy" data-copy="react">Copy</button><pre id="react"><span class="k">import</span> { useEffect } <span class="k">from</span> <span class="s">'react'</span>;
+    <div class="code"><button class="copy" data-copy="react" data-i="copy">Copy</button><pre id="react"><span class="k">import</span> { useEffect } <span class="k">from</span> <span class="s">'react'</span>;
 <span class="k">import</span> LetterFlock <span class="k">from</span> <span class="s">'letterflock'</span>;
 
 <span class="k">export function</span> <span class="a">NewYearEgg</span>() {
@@ -174,92 +197,136 @@ LetterFlock.<span class="a">play</span>({
   </section>
 
   <section id="how">
-    <h2>How it works</h2>
-    <p>No screenshots and no DOM surgery. The page you see is the page you had.</p>
+    <h2 data-i="howh">How it works</h2>
+    <p data-i="howp">No screenshots and no DOM surgery. The page you see is the page you had.</p>
     <ol class="steps">
-      <li><b>Find every visible glyph.</b> A tree walk over text nodes (open shadow roots too) and one <code>Range</code> per character give each letter's exact box, font and colour.</li>
-      <li><b>Hide the originals without touching them.</b> The <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a> paints those ranges transparent. No spans, no class changes, nothing for your framework to notice.</li>
-      <li><b>Draw them again, exactly there.</b> The first frame on the canvas matches the page pixel for pixel, so nobody sees the switch.</li>
-      <li><b>Fly on the graphics card.</b> Every letter's path, wing beat and light are computed in the vertex shader. The flock is a few soft sheets folding in 3D, and where they fold, letters pile up.</li>
-      <li><b>Write in gold.</b> A distance field of the lettering tells where the strokes run. Letters are packed along them like sequins and reflect a small procedural sky.</li>
-      <li><b>Fireworks, dawn, home.</b> Each character bursts in its own colour, the night leaves the way it came, and everything LetterFlock added is gone.</li>
+      <li data-i="s1"><b>Find every visible glyph.</b> A tree walk over text nodes (open shadow roots too) and one <code>Range</code> per character give each letter's exact box, font and colour.</li>
+      <li data-i="s2"><b>Hide the originals without touching them.</b> The <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a> paints those ranges transparent. No spans, no class changes, nothing for your framework to notice.</li>
+      <li data-i="s3"><b>Draw them again, exactly there.</b> The first frame on the canvas matches the page pixel for pixel, so nobody sees the switch.</li>
+      <li data-i="s4"><b>Fly on the graphics card.</b> Every letter's path, wing beat and light are computed in the vertex shader. The flock is a few soft sheets folding in 3D, and where they fold, letters pile up.</li>
+      <li data-i="s5"><b>Write in gold.</b> A distance field of the lettering tells where the strokes run. Letters are packed along them like sequins and reflect a small procedural sky.</li>
+      <li data-i="s6"><b>Fireworks, dawn, home.</b> Each character bursts in its own colour, the night leaves the way it came, and everything LetterFlock added is gone.</li>
     </ol>
-    <p class="muted" style="margin-top:18px">Respects <code>prefers-reduced-motion</code>: those visitors get a calm fade-in of the message instead of the flight. Browsers without the Highlight API or WebGL2 get the same calm version.</p>
+    <p class="muted" style="margin-top:18px" data-i="hown">Respects <code>prefers-reduced-motion</code>: those visitors get a calm fade-in of the message instead of the flight. Browsers without the Highlight API or WebGL2 get the same calm version.</p>
   </section>
 
   <section id="demo">
-    <h2>On real pages</h2>
-    <p>We injected the script into a few public pages on our own machine to see how it looks with real typography.</p>
+    <h2 data-i="demoh">On real pages</h2>
+    <p data-i="demop">We injected the script into a few public pages on our own machine to see how it looks with real typography.</p>
     <video src="media/letterflock-sites.mp4" poster="media/letterflock-sites.jpg" controls muted playsinline preload="none"></video>
-    <p class="muted" style="margin-top:10px">Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia, MDN or React.</p>
+    <p class="muted" style="margin-top:10px" data-i="demon">Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia, MDN or React.</p>
   </section>
 
   <footer>
     <span><b>LetterFlock</b> v<span id="ver">1.0.0</span> · MIT</span>
-    <a href="https://github.com/agentgid/letterflock">Source on GitHub</a>
-    <span>Lettering: a subset of <a href="https://github.com/clauseggers/Playfair-Display">Playfair Display</a>, <a href="https://github.com/agentgid/letterflock/blob/main/fonts/OFL.txt">OFL 1.1</a></span>
-    <span>Made by <a href="https://agentgid.com">AgentGid</a></span>
+    <a href="https://github.com/agentgid/letterflock" data-i="f1">Source on GitHub</a>
+    <span><span data-i="f2">Lettering: open fonts,</span> <a href="https://github.com/agentgid/letterflock/blob/main/fonts/OFL.txt">OFL 1.1</a></span>
+    <span><span data-i="f3">Made by</span> <a href="https://agentgid.com">AgentGid</a></span>
   </footer>
 </div>
 
 <script src="letterflock.min.js"></script>
+<script src="i18n.js"></script>
 <script>
 (function () {
   var CDN = 'https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js';
-  var SRI = 'sha384-8f0cmtBwph5nni0wfNwqFhou90/2E3sxw6x016EKpq35nA90lF4tX+5ERRgaFLBU';
+  var SRI = 'sha384-nbtvxGwbDLatgr/9+be3vECz86zaYn6SBT4wICKOaOiB84405r9PisYbHXh7RkA0';
   var $ = function (s) { return document.querySelector(s); };
   var msg = $('#msg'), fly = $('#fly'), snd = $('#snd');
   $('#ver').textContent = LetterFlock.version;
-  msg.value = LetterFlock.defaultText();
 
-  function text() { return (msg.value || '').trim() || LetterFlock.defaultText(); }
+  // languages: the page is English in its HTML, other languages replace the pieces marked with data-i
+  var NAMES = { en: 'English', zh: '中文', es: 'Español', hi: 'हिन्दी', ar: 'العربية', pt: 'Português', fr: 'Français', de: 'Deutsch', ja: '日本語', ru: 'Русский', uk: 'Українська' };
+  var EN = { title: document.title, msg: 'Your message', bmt: 'Drag me to your bookmarks bar', copied: 'Copied', btn: 'Celebrate',
+    nt1: 'Plays at 00:00 on January 1 for visitors who have the page open, and once more for anyone who opens it on January 1 or 2. Silent, since nobody clicked.',
+    nt2: 'Plays once per visitor per day, 1.2 s after the page loads. Silent.',
+    nt3: 'Any element with data-letterflock starts it; the flock lifts off from the click. Each element can carry its own message.',
+    nt4: '↑ ↑ ↓ ↓ ← → ← → B A anywhere on the page.',
+    nt5: 'Typing 2027 anywhere on the page (outside form fields) starts it. Use any word you like.' };
+  var all = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
+  all('[data-i]').forEach(function (e) { EN[e.getAttribute('data-i')] = e.innerHTML; });
+  var lang = 'en', T = EN;
+  function greeting() { return LetterFlock.defaultText(null, lang); }
+  function text() { return (msg.value || '').trim() || greeting(); }
+  function setLang(l) {
+    var untouched = !msg.value || msg.value === 'Happy New Year|2027' || text() === greeting();
+    lang = NAMES[l] ? l : 'en'; T = lang === 'en' ? EN : window.LF_TEXT[lang];
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = T.title;
+    all('[data-i]').forEach(function (e) { e.innerHTML = T[e.getAttribute('data-i')]; });
+    $('#hello').textContent = greeting().split('|')[0];
+    msg.setAttribute('aria-label', T.msg); $('#bm').title = T.bmt; msg.dir = 'auto';
+    if (untouched) msg.value = greeting();
+    all('#langs button').forEach(function (b) { b.setAttribute('aria-pressed', b.lang === lang ? 'true' : 'false'); });
+  }
+  Object.keys(NAMES).forEach(function (l) {
+    var b = document.createElement('button'); b.type = 'button'; b.lang = l; b.textContent = NAMES[l]; $('#langs').appendChild(b);
+    b.addEventListener('click', function () {
+      setLang(l); loadLetters(); renderSnippet();
+      try { history.replaceState(null, '', l === 'en' ? location.pathname : '?lang=' + l); } catch (e) {}
+    });
+  });
+  setLang((/[?&]lang=([a-z]+)/.exec(location.search) || [])[1] || LetterFlock.defaultLang('visitor').slice(0, 2));
+
   fly.addEventListener('click', function () {
     var r = fly.getBoundingClientRect();
-    LetterFlock.play({ text: text(), sound: snd.checked, origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 } });
+    LetterFlock.play({ text: text(), lang: lang, sound: snd.checked, origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 } });
   });
   msg.addEventListener('keydown', function (e) { if (e.key === 'Enter') fly.click(); });
 
-  // bookmarklet: the whole library inline, so it works without loading anything from outside
-  var libCode = null;
+  // bookmarklet: the whole library inline, with the letters its message needs, so it loads nothing from outside
+  var libCode = null, letters = {};
   function updateBookmarklet() {
-    var t = JSON.stringify(text());
+    var id = LetterFlock.fontFor(text(), lang);
+    var opt = '{text:' + JSON.stringify(text()) + ',lang:"' + lang + '",sound:true' + (libCode && letters[id] ? ',fonts:{' + id + ':"' + letters[id] + '"}' : '') + '}';
     var body = libCode
-      ? '(function(){if(!window.LetterFlock){' + libCode + '}LetterFlock.play({text:' + t + ',sound:true});})();'
-      : '(function(){if(window.LetterFlock)return LetterFlock.play({text:' + t + ',sound:true});var s=document.createElement("script");s.src="' + CDN + '";s.onload=function(){LetterFlock.play({text:' + t + ',sound:true})};document.head.appendChild(s);})();';
+      ? '(function(){if(!window.LetterFlock){' + libCode + '}LetterFlock.play(' + opt + ');})();'
+      : '(function(){if(window.LetterFlock)return LetterFlock.play(' + opt + ');var s=document.createElement("script");s.src="' + CDN + '";s.onload=function(){LetterFlock.play(' + opt + ')};document.head.appendChild(s);})();';
     var href = 'javascript:' + encodeURIComponent(body);
     if (libCode && href.length > 65000 && /Firefox/.test(navigator.userAgent)) { var keep = libCode; libCode = null; updateBookmarklet(); libCode = keep; return; }   // Firefox cuts bookmarks at 65,536 characters
     $('#bm').setAttribute('href', href);
   }
+  function loadLetters() {
+    var id = LetterFlock.fontFor(text(), lang);
+    updateBookmarklet();
+    if (!id || letters[id]) return;
+    fetch('fonts/lf-' + id + '.woff2').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) {
+      if (!b) return;
+      var u = new Uint8Array(b), t = ''; for (var i = 0; i < u.length; i++) t += String.fromCharCode(u[i]);
+      letters[id] = btoa(t); updateBookmarklet();
+    }).catch(function () {});
+  }
   $('#bm').addEventListener('click', function (e) { e.preventDefault(); fly.click(); });
-  msg.addEventListener('input', function () { updateBookmarklet(); renderSnippet(); });
+  msg.addEventListener('input', function () { loadLetters(); renderSnippet(); });
   fetch('letterflock.min.js').then(function (r) { return r.ok ? r.text() : null; }).then(function (c) {
     if (c) libCode = c.replace(/^\/\*![\s\S]*?\*\/\s*/, '');
     updateBookmarklet();
   }).catch(updateBookmarklet);
-  updateBookmarklet();
+  loadLetters();
 
   // snippet generator
   var when = 'midnight';
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function attr(n, v) { return ' <span class="a">' + n + '</span>=<span class="s">"' + esc(v) + '"</span>'; }
   function renderSnippet() {
-    var t = text(), isDefault = t === LetterFlock.defaultText(), html = '', note = '';
+    var own = $('#own').checked, t = text(), isDefault = own || t === greeting(), html = '', note = '';
+    var say = isDefault ? (own ? attr('data-lang', 'visitor') : lang === 'en' ? '' : attr('data-lang', lang)) : attr('data-text', t);
     var tag = '<span class="t">&lt;script</span>' + attr('src', CDN) + (SRI ? attr('integrity', SRI) + attr('crossorigin', 'anonymous') : '') + ' <span class="a">defer</span>';
     if (when === 'midnight') {
-      html = tag + attr('data-when', 'midnight') + attr('data-until', (new Date().getFullYear() + 1) + '-01-10') + '<span class="t">&gt;&lt;/script&gt;</span>';
-      note = 'Plays at 00:00 on January 1 for visitors who have the page open, and once more for anyone who opens it on January 1 or 2. Silent, since nobody clicked.';
+      html = tag + attr('data-when', 'midnight') + say + attr('data-until', (new Date().getFullYear() + 1) + '-01-10') + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = T.nt1;
     } else if (when === 'load') {
-      html = tag + attr('data-when', 'load') + (isDefault ? '' : attr('data-text', t)) + '<span class="t">&gt;&lt;/script&gt;</span>';
-      note = 'Plays once per visitor per day, 1.2 s after the page loads. Silent.';
+      html = tag + attr('data-when', 'load') + say + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = T.nt2;
     } else if (when === 'click') {
-      html = tag + attr('data-when', 'click') + '<span class="t">&gt;&lt;/script&gt;</span>\n\n<span class="t">&lt;button</span>' + attr('data-letterflock', t) + '<span class="t">&gt;</span>🎆 Celebrate<span class="t">&lt;/button&gt;</span>';
-      note = 'Any element with data-letterflock starts it; the flock lifts off from the click. Each element can carry its own message.';
+      html = tag + attr('data-when', 'click') + (isDefault ? say : '') + '<span class="t">&gt;&lt;/script&gt;</span>\n\n<span class="t">&lt;button</span>' + (isDefault ? ' <span class="a">data-letterflock</span>' : attr('data-letterflock', t)) + '<span class="t">&gt;</span>🎆 ' + esc(T.btn) + '<span class="t">&lt;/button&gt;</span>';
+      note = T.nt3;
     } else if (when === 'konami') {
-      html = tag + attr('data-when', 'konami') + (isDefault ? '' : attr('data-text', t)) + '<span class="t">&gt;&lt;/script&gt;</span>';
-      note = '↑ ↑ ↓ ↓ ← → ← → B A anywhere on the page.';
+      html = tag + attr('data-when', 'konami') + say + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = T.nt4;
     } else {
-      html = tag + attr('data-when', 'word:2027') + (isDefault ? '' : attr('data-text', t)) + '<span class="t">&gt;&lt;/script&gt;</span>';
-      note = 'Typing 2027 anywhere on the page (outside form fields) starts it. Use any word you like.';
+      html = tag + attr('data-when', 'word:2027') + say + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = T.nt5;
     }
     $('#snippet').innerHTML = html;
     $('#snippet-note').textContent = note;
@@ -271,13 +338,14 @@ LetterFlock.<span class="a">play</span>({
       renderSnippet();
     });
   });
+  $('#own').addEventListener('change', renderSnippet);
   renderSnippet();
 
   // copy buttons
   Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (b) {
     b.addEventListener('click', function () {
       var t = document.getElementById(b.getAttribute('data-copy')).textContent;
-      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+      var done = function () { b.textContent = T.copied; setTimeout(function () { b.innerHTML = T.copy; }, 1400); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); });
       else { fallback(t); done(); }
     });

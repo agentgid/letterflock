@@ -5,8 +5,10 @@
     if (!d || !w) return Promise.resolve(false);
     if (active) return active.promise;
     var o = Object.assign({
-      text: defaultText(),
+      text: null,             // null: a New Year greeting in the language below
+      lang: null,             // 'ja', 'pt-BR'...; 'visitor': each visitor's own language; null: the language of the page
       font: null,             // CSS font for the message, e.g. '900 $ "My Brand"' ($ = size)
+      fonts: null,            // folder with lf-*.woff2 (scripts other than Latin); null: fonts/ next to this file
       root: d.body,
       scanLimit: 12000,       // letters read from the page
       sound: false,
@@ -36,9 +38,11 @@
     this.t = 0; this.done = false;
     this.jobs = []; this.tex = { sdf: null, show: 1 };
     this.promise = new Promise(function (res) { self.resolve = res; });
-    this.lines = String(o.text || defaultText()).split('|').map(function (s) { return s.trim(); }).filter(Boolean);
-    if (!this.lines.length) this.lines = defaultText().split('|');
-    this.lines = wrapForScreen(this.lines, this.vw, this.vh);
+    var lang = this.lang = pickLang(o.lang), split = function (s) { return String(s || '').split('|').map(function (l) { return l.trim(); }).filter(Boolean); };
+    this.lines = split(o.text); if (!this.lines.length) this.lines = split(defaultText(null, lang));
+    this.script = o.font ? null : scriptOf(this.lines.join(''), lang);
+    this.font = messageFont(o.font, this.script);
+    this.lines = wrapForScreen(this.lines, this.vw, this.vh, lang);
     this.T = { lift: 0.3, form: 4.5, hold: 7.3 };
     this.T.burst = this.T.hold + o.hold; this.T.home = this.T.burst + 1.75; this.T.end = this.T.home + 3.6;
     this.origin = o.origin || { x: this.vw * 0.5, y: this.vh * 1.02 };
@@ -52,7 +56,7 @@
     this.listen();
     if (o.sound && !this.calm) { var sr = rng(o.seed + 5); this.sound = Sound(o.audioContext, o.audioOffset, sr); }
     this.cue = 0;
-    var ready = loadFont();
+    var ready = loadFont(this.script, o.fonts);
     if (!this.calm) this.stage = new Stage(this.vw, this.vh, this.dpr);
     if (this.calm || !this.stage.gl) { this.stage = null; this.quiet(); } else this.job(this.prepare());
     if (o.manual) {
@@ -74,7 +78,7 @@
   };
 
   Show.prototype.prepare = function* () {
-    var self = this, o = this.o, dpr = this.dpr, rand = this.rand, st = this.stage, i;
+    var self = this, o = this.o, dpr = this.dpr, rand = this.rand, st = this.stage, i, j, q;
     var H = yield* harvestGen(o.root || d.body, o);
     this.shadows = H.shadows;
     var all = H.letters;
@@ -86,22 +90,29 @@
     this.tex.atlas = st.texture(atlas.canvas, true); this.atlas = atlas;
     yield;
     while (!this.o.manual && !this.fontOk) yield;
-    var lay = this.lay = layoutText(this.lines, this.vw, this.vh, messageFont(o.font)); this.box = lay.box;
+    var lay = this.lay = layoutText(this.lines, this.vw, this.vh, this.font); this.box = lay.box;
     // letters of the message, and lines of the page's text for the band around it; small pages lend letters twice
     var want = Math.round(clamp(this.vw * this.vh / 300, 1500, 4600));
     var X = Math.max(lay.box[2] * 1.10 + 30 * this.u, this.vw * 0.36), per = 6.2832 * X * 0.832, fs = 14 * this.u, band = [], lane = 0, ang = 0, lanes = 5, lap = 0;
     for (var pass = 0; pass < 6 && lane < lanes; pass++) {
-      for (i = 0; i < all.length && lane < lanes; i++) {
-        var La = all[i], Pv = all[i - 1], same = Pv && Pv.node === La.node && Math.abs(Pv.y - La.y) < 2 && La.x > Pv.x;
-        if (!same) { var e = i; while (all[e + 1] && all[e + 1].node === La.node && Math.abs(all[e + 1].y - La.y) < 2) e++; if (e - i < 3) { i = e; continue; } }
-        var sc = fs / La.st.size; ang += same ? Math.min(2.2 * fs, (La.x + La.w / 2 - Pv.x - Pv.w / 2) * sc) : fs * 2.1;
-        if (ang > per - fs * 1.5) { lane++; ang = 0; if (lane >= lanes) break; }
-        band.push({ i: i, dup: pass > 0, a: -ang / per * 6.2832 + lane * 1.7, lane: lane - (lanes - 1) / 2, s: sc });
+      for (i = 0; i < all.length && lane < lanes; i = e + 1) {
+        // a run is a piece of one line, read from left to right whatever the script
+        var La = all[i], e = i, chars = La.len; while (all[e + 1] && all[e + 1].node === La.node && Math.abs(all[e + 1].y - La.y) < 2) chars += all[++e].len;
+        if (chars < 4) continue;
+        var run = []; for (j = i; j <= e; j++) run.push(j);
+        run.sort(function (p, q) { return all[p].x - all[q].x; });
+        for (j = 0; j < run.length; j++) {
+          La = all[run[j]]; var Pv = j ? all[run[j - 1]] : null, sc = fs / La.st.size;
+          ang += Pv ? Math.min(((La.w + Pv.w) / 2) * sc + 1.6 * fs, (La.x + La.w / 2 - Pv.x - Pv.w / 2) * sc) : fs * 1.8 + La.w / 2 * sc;
+          if (ang > per - fs * 1.5) { lane++; ang = 0; if (lane >= lanes) break; }
+          band.push({ i: run[j], dup: pass > 0, a: -ang / per * 6.2832 + lane * 1.7, lane: lane - (lanes - 1) / 2, s: sc });
+        }
+        ang += La.w / 2 * sc;
       }
     }
     var inBand = {}; band.forEach(function (b) { if (!b.dup) inBand[b.i] = 1; });
     var free = []; for (i = 0; i < all.length; i++) if (!inBand[i]) free.push(i);
-    for (i = free.length - 1; i > 0; i--) { var j = rand() * (i + 1) | 0, q = free[i]; free[i] = free[j]; free[j] = q; }
+    for (i = free.length - 1; i > 0; i--) { j = rand() * (i + 1) | 0; q = free[i]; free[i] = free[j]; free[j] = q; }
     var pool = all.map(function (_, k) { return k; }), items = [], nT = Math.max(want, 1);
     for (i = pool.length - 1; i > 0; i--) { j = rand() * (i + 1) | 0; q = pool[i]; pool[i] = pool[j]; pool[j] = q; }
     for (i = 0; i < Math.max(nT, free.length); i++) items.push({ i: i < free.length ? free[i] : pool[i % pool.length], dup: i >= free.length, t: i < nT });
@@ -130,11 +141,6 @@
     this.job(this.compose());
   };
 
-  function messageFont(f) {
-    if (!f) return 'italic 900 $ "' + FACE + '",Georgia,"Times New Roman",serif';
-    return f.indexOf('$') < 0 ? '900 $ ' + f : f;
-  }
-
   // no WebGL, no Highlight API, almost no text, or a reader who asked for less motion: the message simply glows up and fades
   Show.prototype.quiet = function () {
     var self = this, o = this.o, T = this.T, c = d.createElement('canvas'), dpr = this.dpr, vw = this.vw, vh = this.vh;
@@ -144,7 +150,7 @@
     this.job((function* () {
       while (!o.manual && !self.fontOk) yield;
       c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr);
-      var x = c.getContext('2d'), lay = layoutText(self.lines, vw, vh, messageFont(o.font)), y = lay.cy - lay.th / 2, i, s;
+      var x = c.getContext('2d'), lay = layoutText(self.lines, vw, vh, self.font), y = lay.cy - lay.th / 2, i, s;
       x.scale(dpr, dpr);
       var g = x.createRadialGradient(vw / 2, lay.cy, 0, vw / 2, lay.cy, Math.max(vw, vh) * 0.75);
       g.addColorStop(0, '#1a1d44'); g.addColorStop(0.55, '#0b1029'); g.addColorStop(1, '#040714');
@@ -154,7 +160,7 @@
         if (li) y += lay.gap * 200 * l.k;
         var bx = (vw - l.w * l.k) / 2 + l.l * l.k, by = y + l.a * l.k, h = (l.a + l.b) * l.k, m = x.createLinearGradient(0, y, 0, y + h);
         [[0, '#fff6d8'], [0.3, '#f6c869'], [0.52, '#a8671f'], [0.6, '#ffe7a6'], [0.8, '#d99a3c'], [1, '#8a4d14']].forEach(function (q) { m.addColorStop(q[0], q[1]); });
-        x.font = lay.font.replace('$', (200 * l.k).toFixed(2) + 'px');
+        x.font = lay.font.replace('$', (200 * l.k).toFixed(2) + 'px'); pen(x, l);
         x.shadowColor = 'rgba(255,170,70,.55)'; x.shadowBlur = 34 * self.u * dpr; x.fillStyle = m; x.fillText(l.s, bx, by);
         x.shadowBlur = 0; x.lineWidth = 1.2 * self.u; x.strokeStyle = 'rgba(255,240,200,.8)'; x.strokeText(l.s, bx, by);
         y += h;
@@ -192,7 +198,7 @@
     for (i = 0; i < this.want && i < this.n; i++) {
       k = i * 8; var P = Q.pts[i];
       if (!P) { A[i * 20 + 17] = 0; continue; }
-      B[k] = P.x; B[k + 1] = P.y; B[k + 2] = P.r * 2.55 / (A[i * 20 + 3] * 0.60); B[k + 3] = P.a;
+      B[k] = P.x; B[k + 1] = P.y; B[k + 2] = P.r * 2.55 / Math.max(A[i * 20 + 3] * 0.60, A[i * 20 + 2] * 0.45); B[k + 3] = P.a;
       B[k + 4] = P.o; B[k + 5] = P.g.cx; B[k + 6] = P.g.cy; B[k + 7] = P.g.delay;
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, st.db); gl.bufferSubData(gl.ARRAY_BUFFER, 0, B);
