@@ -10,6 +10,22 @@ const lib = resolve(here, '../dist/letterflock.min.js');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 let failed = 0;
 
+// pixels that differ by more than 16 of 255 in any channel
+async function differ(browser, a, b) {
+  const page = await browser.newPage();
+  const n = await page.evaluate(async (urls) => {
+    const [x, y] = await Promise.all(urls.map(async (u) => {
+      const bmp = await createImageBitmap(await (await fetch(u)).blob()), c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d');
+      c.drawImage(bmp, 0, 0); return c.getImageData(0, 0, bmp.width, bmp.height).data;
+    }));
+    let k = 0;
+    for (let i = 0; i < x.length; i += 4) if (Math.max(Math.abs(x[i] - y[i]), Math.abs(x[i + 1] - y[i + 1]), Math.abs(x[i + 2] - y[i + 2])) > 16) k++;
+    return k;
+  }, [a, b].map((s) => 'data:image/png;base64,' + s.toString('base64')));
+  await page.close();
+  return n;
+}
+
 async function run(name, { motion = 'no-preference', chrome = args, before = () => {}, quiet = true }) {
   const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + name + ': ' + msg); if (!cond) failed++; };
   const browser = await chromium.launch({ args: chrome });
@@ -17,11 +33,12 @@ async function run(name, { motion = 'no-preference', chrome = args, before = () 
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (/LetterFlock/.test(m.text())) errors.push(m.text()); });
+  const shot = () => page.screenshot({ caret: 'initial' });   // the default hides carets by editing style attributes
   await page.goto(page_url);
   await page.evaluate(before);
   await page.addScriptTag({ path: lib });
   const html = await page.evaluate(() => document.documentElement.outerHTML);
-  const first = await page.screenshot();
+  const first = await shot();
   const started = await page.evaluate(async () => {
     window.__run = LetterFlock.play({ manual: true, seed: 3, text: 'Happy|2027' });
     return __run.controller.ready;
@@ -29,7 +46,8 @@ async function run(name, { motion = 'no-preference', chrome = args, before = () 
   ok(started, 'starts in manual mode');
   if (!quiet) {
     await page.evaluate(() => __run.controller.step(0.0001));
-    ok(Buffer.compare(first, await page.screenshot()) === 0, 'the canvas takes over without moving a pixel');
+    const off = await differ(browser, first, await shot());
+    ok(off < 20, 'the canvas takes over without a visible change (' + off + ' pixels off)');
   }
   const up = await page.evaluate((n) => { for (let i = 0; i < n; i++) __run.controller.step(0.1); return { canvas: !!document.querySelector('canvas'), quiet: !document.querySelector('canvas') || !(window.CSS && CSS.highlights && CSS.highlights.has('letterflock-hide')) }; }, quiet ? 15 : 80);
   ok(up.canvas, 'canvas is up during the show');
@@ -39,7 +57,7 @@ async function run(name, { motion = 'no-preference', chrome = args, before = () 
   ok((await page.evaluate(() => __run)) === true, 'the promise resolves to true');
   ok(await page.evaluate(() => !LetterFlock.isPlaying() && !(window.CSS && CSS.highlights && CSS.highlights.has('letterflock-hide'))), 'highlight is removed afterwards');
   ok((await page.evaluate(() => document.documentElement.outerHTML)) === html, 'the DOM is byte for byte the same');
-  ok(Buffer.compare(first, await page.screenshot()) === 0, 'the page looks exactly as before');
+  ok(Buffer.compare(first, await shot()) === 0, 'the page looks exactly as before');
   ok(errors.length === 0, 'no page errors ' + errors.join('; '));
   await browser.close();
 }

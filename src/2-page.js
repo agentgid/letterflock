@@ -18,10 +18,11 @@
     return cur;
   }
 
+  var measureCtx = null;
   function* harvestGen(rootEl, opt) {
     var vw = w.innerWidth, vh = w.innerHeight;
     var styleCache = new Map();
-    var letters = [], offscreen = [];
+    var letters = [];
     var range = d.createRange();
     var node, scanned = 0, shadows = [];
     // text nodes in page order, including open shadow roots (web components)
@@ -67,9 +68,14 @@
       if (clipCache.has(el)) return clipCache.get(el);
       var cs = getComputedStyle(el), own = null;
       var cuts = cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || (cs.clip && cs.clip !== 'auto') || (cs.clipPath && cs.clipPath !== 'none');
-      if (cuts) { var r = el.getBoundingClientRect(); own = { l: r.left, t: r.top, r: r.right, b: r.bottom }; }
+      if (cuts) { var r = el.getBoundingClientRect(); own = { l: r.left, t: r.top, r: r.right, b: r.bottom, e: 1e9 }; }
+      // letters behind a "…" are not on the screen
+      if (own && cs.textOverflow === 'ellipsis' && cs.direction !== 'rtl' && el.scrollWidth > el.clientWidth) {
+        var m = measureCtx || (measureCtx = d.createElement('canvas').getContext('2d')); m.font = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(' ');
+        own.e = r.left + el.clientLeft + el.clientWidth - parseFloat(cs.paddingRight) - m.measureText('\u2026').width + 0.5;
+      }
       var up = cs.position === 'fixed' ? null : clipOf(parentOf(el));
-      var res = own && up ? { l: Math.max(own.l, up.l), t: Math.max(own.t, up.t), r: Math.min(own.r, up.r), b: Math.min(own.b, up.b) } : (own || up);
+      var res = own && up ? { l: Math.max(own.l, up.l), t: Math.max(own.t, up.t), r: Math.min(own.r, up.r), b: Math.min(own.b, up.b), e: Math.min(own.e, up.e) } : (own || up);
       clipCache.set(el, res);
       return res;
     }
@@ -85,7 +91,7 @@
       var nr = range.getBoundingClientRect();
       if (nr.width === 0 && nr.height === 0) continue;
       var inView = !(nr.bottom < 0 || nr.top > vh || nr.right < 0 || nr.left > vw);
-      if (!inView) { if (offscreen.length < 400) offscreen.push(node); continue; }
+      if (!inView) continue;
       var clip = clipOf(el);
       if (clip && (clip.r - clip.l < 2 || clip.b - clip.t < 2)) continue;
       var prevSpace = true;
@@ -102,7 +108,7 @@
         if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
         if (clip) {
           var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
-          if (cx < clip.l || cx > clip.r || cy < clip.t || cy > clip.b) continue;
+          if (cx < clip.l || cx > clip.r || cy < clip.t || cy > clip.b || r.right > clip.e) continue;
         }
         var disp = ch;
         if (st.transform === 'uppercase') disp = ch.toUpperCase();
@@ -115,5 +121,5 @@
       }
       if (scanned > opt.scanLimit) break;
     }
-    return { letters: letters, offscreen: offscreen, vw: vw, vh: vh, shadows: shadows };
+    return { letters: letters, shadows: shadows };
   }

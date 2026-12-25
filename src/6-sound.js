@@ -5,7 +5,7 @@
     if (!ctx && !AC) return null;
     var ac = ctx || new AC(), own = !ctx, i, ch;
     var master = ac.createGain(), comp = ac.createDynamicsCompressor(), wet = ac.createGain(), verb = ac.createConvolver();
-    master.gain.value = 0.5; wet.gain.value = 0.33; comp.threshold.value = -14; comp.ratio.value = 5;
+    master.gain.value = 1.25; wet.gain.value = 0.33; comp.threshold.value = -14; comp.ratio.value = 5;
     // a hall made of fading noise
     var len = ac.sampleRate * 2.6 | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
     for (ch = 0; ch < 2; ch++) { var q = ir.getChannelData(ch), lp = 0; for (i = 0; i < len; i++) { var k = i / len; lp += ((rand() * 2 - 1) - lp) * (0.75 - 0.6 * k); q[i] = lp * Math.pow(1 - k, 2.6); } }

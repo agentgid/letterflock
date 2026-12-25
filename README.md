@@ -16,7 +16,7 @@ One script tag · no dependencies · WebGL2 · 35 KB gzipped with its own font �
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-tn4YCNdD9FYq/LwBEDQAjx4ZPjHRfoLUk53GBVWpCWjIKY+4foB5y/Z0EAw0lHSk" crossorigin="anonymous"
+        integrity="sha384-uFQXokEnA9qHGWNuuq2WJ28ShnEOGZZvI1h4Ko4bdW0PApdm3HdR2pClnURwPbTK" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
@@ -26,7 +26,7 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-tn4YCNdD9FYq/LwBEDQAjx4ZPjHRfoLUk53GBVWpCWjIKY+4foB5y/Z0EAw0lHSk" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-uFQXokEnA9qHGWNuuq2WJ28ShnEOGZZvI1h4Ko4bdW0PApdm3HdR2pClnURwPbTK" crossorigin="anonymous" defer data-when="click"></script>
 
 <button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```

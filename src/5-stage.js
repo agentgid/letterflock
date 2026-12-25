@@ -1,5 +1,4 @@
   /* ------------------------------------------------------------------ glyph atlas */
-  var measureCtx = null;
   // fonts are measured and drawn at device size, the way the browser does it
   function deviceFont(font, dpr) { return dpr === 1 ? font : font.replace(/(\d+(?:\.\d+)?)px/, function (_, n) { return +(n * dpr).toFixed(3) + 'px'; }); }
   function metrics(font, ch) {
