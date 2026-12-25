@@ -1,5 +1,5 @@
 // Record LetterFlock on any page to an mp4 with sound, frame by frame.
-// usage: node scripts/record.mjs URL OUT.mp4 [--text "HAPPY NEW YEAR|2027"] [--seed 7] [--width 1280 --height 720 --scale 1.5] [--scroll 0]
+// usage: node scripts/record.mjs URL OUT.mp4 [--text "Happy New Year|2027"] [--seed 7] [--width 1280 --height 720 --scale 1.5] [--scroll 0] [--fps 60]
 // needs: npm i -D playwright (and a browser: npx playwright install chromium), ffmpeg on PATH
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -11,11 +11,12 @@ const args = process.argv.slice(2);
 const [url, out] = args;
 if (!url || !out) { console.log('usage: node scripts/record.mjs URL OUT.mp4 [--text T] [--seed N] [--width W --height H --scale S] [--scroll Y]'); process.exit(1); }
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i > 0 ? args[i + 1] : def; };
-const W = +opt('width', 1280), H = +opt('height', 720), DPR = +opt('scale', 1.5), FPS = 30, PRE = 0.8, POST = 0.8;
+const W = +opt('width', 1280), H = +opt('height', 720), DPR = +opt('scale', 1.5), FPS = +opt('fps', 60), PRE = 0.8, POST = 0.8;
 const lib = resolve(dirname(fileURLToPath(import.meta.url)), '../dist/letterflock.min.js');
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DPR });
+// a real display scale (not an emulated one) keeps text on the same pixels as the canvas; software WebGL works without a graphics card
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-device-scale-factor=' + DPR, `--window-size=${W},${H}`] });
+const page = await (await browser.newContext({ viewport: null })).newPage();
 await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
 if (+opt('scroll', 0)) await page.evaluate((y) => scrollTo(0, y), +opt('scroll', 0));
 await page.waitForTimeout(1500);
@@ -29,9 +30,10 @@ const shot = () => page.screenshot({ type: 'jpeg', quality: 94 });
 let frames = 0;
 const first = await shot();
 for (let i = 0; i < PRE * FPS; i++, frames++) await put(first);
-await page.evaluate(([text, seed, pre]) => {
+await page.evaluate(async ([text, seed, pre]) => {
   window.__audio = new OfflineAudioContext(2, 48000 * 40, 48000);
   window.__run = LetterFlock.play({ manual: true, seed, text: text || undefined, sound: true, audioContext: window.__audio, audioOffset: pre });
+  await window.__run.controller.ready;
 }, [opt('text', ''), +opt('seed', 7), PRE]);
 let alive = true;
 while (alive) { await put(await shot()); frames++; alive = await page.evaluate((dt) => __run.controller.step(dt), 1 / FPS); }

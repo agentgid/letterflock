@@ -10,92 +10,88 @@
 <meta property="og:image" content="https://agentgid.github.io/letterflock/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0f1a">
+<meta name="theme-color" content="#ffffff">
 <style>
+  @font-face { font-family: "LF Display"; src: url("lf-display.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+  /* the page is day; the show brings its own night */
   :root {
-    --bg: #0b0f1a; --panel: #121829; --panel-2: #182036; --line: #263049;
-    --ink: #e9edf5; --ink-2: #b7c0d1; --muted: #7f8aa0;
-    --gold: #f5c04a; --blue: #7cb1ff; --red: #ff7a7a; --green: #6fdc9b; --violet: #b99bff;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --bg: #fff; --panel: #f5f6fb; --line: #dfe2ef;
+    --ink: #141837; --ink-2: #434969; --muted: #6a7092;
+    --gold: #f3b53f; --blue: #2f4fd8; --rose: #d63f63;
+    --dusk: linear-gradient(100deg, #ffb070 0%, #f0647a 32%, #7a3f9c 64%, #1a1d52 100%);
+    --display: "LF Display", Georgia, serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  html { background: var(--bg); color-scheme: dark; }
-  body { margin: 0; font: 17px/1.6 var(--sans); color: var(--ink-2); background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(124,177,255,.12), transparent 60%),
-    radial-gradient(900px 500px at 0% 10%, rgba(245,192,74,.08), transparent 60%), var(--bg); }
+  html { background: var(--bg); color-scheme: light; }
+  body { margin: 0; font: 17px/1.6 var(--sans); color: var(--ink-2); background: var(--bg); }
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .logo { font: 700 20px/1 var(--sans); color: var(--ink); letter-spacing: -.01em; }
-  .logo span { color: var(--gold); }
+  .logo { font: italic 900 25px/1 var(--display); color: var(--ink); }
   nav { display: flex; gap: 22px; font-size: 15px; }
   nav a { color: var(--ink-2); }
 
-  .hero { padding: 70px 0 40px; }
-  .kicker { font: 600 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0 0 22px; }
-  h1 { font: 400 clamp(44px, 7vw, 84px)/1.02 var(--serif); color: var(--ink); letter-spacing: -.02em; margin: 0 0 26px; }
-  h1 em { font-style: italic; color: var(--gold); }
-  .lead { font-size: 20px; max-width: 720px; margin: 0 0 34px; }
-  .lead b { color: var(--ink); font-weight: 600; }
+  .hero { padding: 64px 0 60px; }
+  h1 { font: italic 900 clamp(46px, 8.4vw, 104px)/1 var(--display); color: var(--ink); margin: 0 0 30px; text-wrap: balance; }
+  h1 em { font-style: inherit; display: table; background: var(--dusk); padding: .1em .2em .2em .16em; margin: .16em 0 0 -.06em; color: #ffe9bd; border-radius: .12em; }
+  .lead { font-size: 20px; max-width: 740px; margin: 0 0 34px; }
+  .lead b { color: var(--ink); font-weight: 650; }
 
   .try { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .try input[type=text] { flex: 1 1 320px; min-width: 0; font: 600 18px/1 var(--mono); color: var(--ink); background: var(--panel);
-    border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px; outline: none; letter-spacing: .04em; }
+  .try input[type=text] { flex: 1 1 320px; min-width: 0; font: 600 19px/1 var(--sans); color: var(--ink); background: #fff;
+    border: 2px solid var(--ink); border-radius: 12px; padding: 17px 18px; outline: none; }
   .try input[type=text]:focus { border-color: var(--blue); }
-  .btn { font: 700 18px/1 var(--sans); color: #1b1300; background: var(--gold); border: 0; border-radius: 14px; padding: 18px 26px; cursor: pointer;
-    box-shadow: 0 8px 30px rgba(245,192,74,.25); }
+  .btn { font: 700 19px/1 var(--sans); color: #2a1a00; background: var(--gold); border: 2px solid var(--gold); border-radius: 12px; padding: 17px 28px; cursor: pointer; }
   .btn:hover { filter: brightness(1.06); }
-  .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-  .toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); user-select: none; }
+  .btn:focus-visible, .chip:focus-visible, .copy:focus-visible, .bm:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--ink-2); user-select: none; }
   .hint { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
   .hint code { color: var(--ink-2); }
 
   section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font: 400 40px/1.1 var(--serif); color: var(--ink); margin: 0 0 14px; letter-spacing: -.01em; }
-  h2 em { color: var(--blue); }
-  h3 { font: 600 17px/1.3 var(--sans); color: var(--ink); margin: 26px 0 10px; }
+  h2 { font: italic 900 44px/1.1 var(--display); color: var(--ink); margin: 0 0 14px; }
+  h3 { font: 650 17px/1.3 var(--sans); color: var(--ink); margin: 26px 0 10px; }
   p { margin: 0 0 14px; }
   .muted { color: var(--muted); font-size: 14px; }
 
   .bm-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 22px 0 10px; }
-  .bm { display: inline-flex; align-items: center; gap: 10px; font: 700 18px/1 var(--sans); color: var(--ink); background: var(--panel-2);
-    border: 1px dashed var(--gold); border-radius: 12px; padding: 16px 22px; cursor: grab; }
-  .bm:hover { text-decoration: none; border-style: solid; }
+  .bm { display: inline-flex; align-items: center; gap: 10px; font: 700 18px/1 var(--sans); color: #ffe9bd; background: #1a1d52; border-radius: 12px; padding: 17px 24px; cursor: grab; }
+  .bm:hover { text-decoration: none; background: #262a6d; }
   .bm b { color: var(--gold); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
-  .chip { font: 600 14px/1 var(--sans); color: var(--ink-2); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; cursor: pointer; }
-  .chip[aria-pressed=true] { color: #06130b; background: var(--green); border-color: var(--green); }
-  .code { position: relative; background: #0d1322; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; overflow: auto; }
+  .chip { font: 600 14px/1 var(--sans); color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 11px 15px; cursor: pointer; }
+  .chip[aria-pressed=true] { color: #ffe9bd; background: #1a1d52; border-color: #1a1d52; }
+  .code { position: relative; background: var(--panel); border-radius: 12px; padding: 20px 22px; overflow: auto; }
   .code pre { margin: 0; font: 14.5px/1.65 var(--mono); color: var(--ink); white-space: pre; }
-  .code .copy { position: absolute; right: 10px; top: 10px; font: 600 13px/1 var(--sans); color: var(--ink-2); background: var(--panel-2); border: 1px solid var(--line);
-    border-radius: 8px; padding: 8px 10px; cursor: pointer; }
-  .t { color: #7ee787; } .a { color: var(--blue); } .s { color: #a5d6ff; } .k { color: #ff9bce; } .c { color: var(--muted); } .n { color: var(--gold); }
+  .code #snippet { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 64px; }
+  .code .copy { position: absolute; right: 10px; top: 10px; font: 600 13px/1 var(--sans); color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .t { color: #1b6e3c; } .a { color: #2f4fd8; } .s { color: #8a3b12; } .k { color: #a3246b; } .c { color: var(--muted); } .n { color: #8a5a00; }
 
   table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
   th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--ink); font-weight: 600; }
-  td code, p code, li code { font: 14px/1 var(--mono); color: var(--violet); }
+  th { color: var(--ink); font-weight: 650; }
+  td code, p code, li code { font: 14px/1 var(--mono); color: #6a2f8c; }
 
-  .steps { counter-reset: s; list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-  .steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px 58px; position: relative; }
-  .steps li::before { content: counter(s); position: absolute; left: 18px; top: 16px; font: 700 20px/1 var(--serif); color: var(--gold); }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px 40px; }
+  .steps li { counter-increment: s; padding-left: 46px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -.12em; font: italic 900 38px/1 var(--display); color: var(--rose); }
   .steps b { color: var(--ink); }
 
-  video { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #000; display: block; }
+  video { width: 100%; border-radius: 12px; background: #070b20; display: block; }
   footer { padding: 40px 0 60px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px 26px; }
   footer b { color: var(--ink-2); }
-  @media (max-width: 640px) { .hero { padding-top: 36px; } h2 { font-size: 32px; } .lead { font-size: 18px; } nav { gap: 14px; } }
+  @media (max-width: 640px) { .hero { padding-top: 34px; } h2 { font-size: 35px; } .lead { font-size: 18px; } nav { gap: 14px; } nav a:first-child, nav a:nth-child(2) { display: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">Letter<span>Flock</span></div>
+    <div class="logo">LetterFlock</div>
     <nav>
       <a href="#embed">Add to your site</a>
       <a href="#how">How it works</a>
@@ -104,11 +100,10 @@
   </header>
 
   <div class="hero">
-    <p class="kicker">Open source · one script tag · MIT</p>
-    <h1>Let your page's own letters<br><em>say Happy New Year.</em></h1>
-    <p class="lead">Every letter on the screen takes off like a starling. The flock writes your message <b>in the page's own fonts and colours</b>, then every letter lands back exactly where it was. No dependencies, nothing in your markup changes.</p>
+    <h1>Your page's own letters say <em>Happy New Year</em></h1>
+    <p class="lead">Dusk falls, every letter on the screen takes off like a starling, and the flock writes your message in gold. Then it goes off as fireworks and <b>every letter lands back exactly where it was</b>. One script tag, open source, nothing in your markup changes.</p>
     <div class="try">
-      <input type="text" id="msg" value="HAPPY NEW YEAR|2027" aria-label="Your message" spellcheck="false" maxlength="60">
+      <input type="text" id="msg" value="Happy New Year|2027" aria-label="Your message" spellcheck="false" maxlength="60">
       <button class="btn" id="fly" type="button">✦ Fly</button>
       <label class="toggle"><input type="checkbox" id="snd" checked> sound</label>
     </div>
@@ -116,7 +111,7 @@
   </div>
 
   <section id="bookmarklet">
-    <h2>Try it on <em>any</em> website</h2>
+    <h2>Try it on any website</h2>
     <p>Drag the button to your bookmarks bar, open any site, click the bookmark. It flies your message from the box above.</p>
     <div class="bm-row">
       <a class="bm" id="bm" href="#" title="Drag me to your bookmarks bar"><b>✦</b> LetterFlock</a>
@@ -141,10 +136,11 @@
     <table>
       <tr><th>Attribute</th><th>What it does</th></tr>
       <tr><td><code>data-when</code></td><td><code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:yourword</code>. Space-separated for several.</td></tr>
-      <tr><td><code>data-text</code></td><td>Your message. <code>|</code> starts a new line. Default: HAPPY NEW YEAR and the year.</td></tr>
+      <tr><td><code>data-text</code></td><td>Your message. <code>|</code> starts a new line. Default: Happy New Year and the year.</td></tr>
+      <tr><td><code>data-font</code></td><td>A CSS font for the message, <code>$</code> stands for the size: <code>900 $ "My Brand"</code>. Default: the built-in display italic.</td></tr>
       <tr><td><code>data-delay</code></td><td>For <code>load</code>: milliseconds to wait first. Default 1200.</td></tr>
-      <tr><td><code>data-hold</code></td><td>Seconds the message stays. Default 2.2.</td></tr>
-      <tr><td><code>data-veil</code></td><td>How much the page fades behind the message, 0 to 0.95. Default 0.78.</td></tr>
+      <tr><td><code>data-hold</code></td><td>Seconds the message stays. Default 2.6.</td></tr>
+      <tr><td><code>data-veil</code></td><td>How dark the night over the page gets, 0 to 1. Default 0.94.</td></tr>
       <tr><td><code>data-sound</code></td><td><code>off</code> to mute the click, Konami and word triggers. Load and midnight are always silent.</td></tr>
       <tr><td><code>data-until</code></td><td>A date like <code>2027-01-15</code>: after it the script does nothing, so you can forget it on the page.</td></tr>
       <tr><td><code>data-credit</code></td><td><code>off</code> hides the small LetterFlock link shown in the corner while the message is up.</td></tr>
@@ -155,7 +151,7 @@
 <span class="k">import</span> LetterFlock <span class="k">from</span> <span class="s">'letterflock'</span>;
 
 LetterFlock.<span class="a">play</span>({
-  text: <span class="s">'SHIP IT|2027'</span>,   <span class="c">// | = new line</span>
+  text: <span class="s">'Ship it|2027'</span>,   <span class="c">// | = new line</span>
   sound: <span class="n">true</span>,             <span class="c">// call it from a click so the browser allows audio</span>
   hold: <span class="n">2.5</span>,
 }).<span class="a">then</span>(() =&gt; console.<span class="a">log</span>(<span class="s">'every letter is home'</span>));</pre></div>
@@ -181,13 +177,13 @@ LetterFlock.<span class="a">play</span>({
     <p>No screenshots and no DOM surgery. The page you see is the page you had.</p>
     <ol class="steps">
       <li><b>Find every visible glyph.</b> A tree walk over text nodes (open shadow roots too) and one <code>Range</code> per character give each letter's exact box, font and colour.</li>
-      <li><b>Hide the originals without touching them.</b> The <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a> paints the chosen ranges transparent. No spans, no class changes, nothing for your framework to notice.</li>
-      <li><b>Draw them on one canvas.</b> Each letter is a sprite rendered in its own font, at its sub-pixel position, so take-off and landing are seamless.</li>
-      <li><b>Fly like starlings.</b> A drifting attractor and a curl-noise field turn a few thousand letters into one murmuration that stretches, splits and folds.</li>
-      <li><b>Spell the message with what's there.</b> The flock picks letters that exist on your page, keeps their typefaces and colours, and grows them into your words.</li>
-      <li><b>Land on the exact pixel.</b> Each letter flies home and its highlight is removed as it lands. When the last one is back, everything LetterFlock added is gone.</li>
+      <li><b>Hide the originals without touching them.</b> The <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a> paints those ranges transparent. No spans, no class changes, nothing for your framework to notice.</li>
+      <li><b>Draw them again, exactly there.</b> The first frame on the canvas matches the page pixel for pixel, so nobody sees the switch.</li>
+      <li><b>Fly on the graphics card.</b> Every letter's path, wing beat and light are computed in the vertex shader. The flock is a few soft sheets folding in 3D, and where they fold, letters pile up.</li>
+      <li><b>Write in gold.</b> A distance field of the lettering tells where the strokes run. Letters are packed along them like sequins and reflect a small procedural sky.</li>
+      <li><b>Fireworks, dawn, home.</b> Each character bursts in its own colour, the night leaves the way it came, and everything LetterFlock added is gone.</li>
     </ol>
-    <p class="muted" style="margin-top:18px">Respects <code>prefers-reduced-motion</code>: those visitors get a calm fade-in of the message instead of the flight. Browsers without the Highlight API get the same calm version.</p>
+    <p class="muted" style="margin-top:18px">Respects <code>prefers-reduced-motion</code>: those visitors get a calm fade-in of the message instead of the flight. Browsers without the Highlight API or WebGL2 get the same calm version.</p>
   </section>
 
   <section id="demo">
@@ -200,6 +196,7 @@ LetterFlock.<span class="a">play</span>({
   <footer>
     <span><b>LetterFlock</b> v<span id="ver">1.0.0</span> · MIT</span>
     <a href="https://github.com/agentgid/letterflock">Source on GitHub</a>
+    <span>Lettering: a subset of <a href="https://github.com/clauseggers/Playfair-Display">Playfair Display</a>, <a href="https://github.com/agentgid/letterflock/blob/main/fonts/OFL.txt">OFL 1.1</a></span>
     <span>Made by <a href="https://agentgid.com">AgentGid</a></span>
   </footer>
 </div>
@@ -208,7 +205,7 @@ LetterFlock.<span class="a">play</span>({
 <script>
 (function () {
   var CDN = 'https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js';
-  var SRI = 'sha384-8DubjiMiWOg56yWIFOIKxdC4BaN8kvil7CXO0bJpwkq45F5SF/qhw8eXFWyrzuwk';
+  var SRI = 'sha384-tn4YCNdD9FYq/LwBEDQAjx4ZPjHRfoLUk53GBVWpCWjIKY+4foB5y/Z0EAw0lHSk';
   var $ = function (s) { return document.querySelector(s); };
   var msg = $('#msg'), fly = $('#fly'), snd = $('#snd');
   $('#ver').textContent = LetterFlock.version;
@@ -228,7 +225,9 @@ LetterFlock.<span class="a">play</span>({
     var body = libCode
       ? '(function(){if(!window.LetterFlock){' + libCode + '}LetterFlock.play({text:' + t + ',sound:true});})();'
       : '(function(){if(window.LetterFlock)return LetterFlock.play({text:' + t + ',sound:true});var s=document.createElement("script");s.src="' + CDN + '";s.onload=function(){LetterFlock.play({text:' + t + ',sound:true})};document.head.appendChild(s);})();';
-    $('#bm').setAttribute('href', 'javascript:' + encodeURIComponent(body));
+    var href = 'javascript:' + encodeURIComponent(body);
+    if (libCode && href.length > 65000 && /Firefox/.test(navigator.userAgent)) { var keep = libCode; libCode = null; updateBookmarklet(); libCode = keep; return; }   // Firefox cuts bookmarks at 65,536 characters
+    $('#bm').setAttribute('href', href);
   }
   $('#bm').addEventListener('click', function (e) { e.preventDefault(); fly.click(); });
   msg.addEventListener('input', function () { updateBookmarklet(); renderSnippet(); });

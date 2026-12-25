@@ -1,0 +1,154 @@
+  /* ------------------------------------------------------------------ the lettering */
+  // fonts/lf-display.woff2, put here by the build
+  var FONT = '%FONT%';
+  var FACE = 'LF Display', fontReady = null;
+  function loadFont() {
+    if (fontReady) return fontReady;
+    fontReady = new Promise(function (res) {
+      try {
+        var bin = atob(FONT), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        var f = new FontFace(FACE, u8.buffer, { weight: '900', style: 'italic', featureSettings: '"lnum"' });
+        f.load().then(function () { d.fonts.add(f); res(); }, function () { res(); });
+      } catch (e) { res(); }
+    });
+    return fontReady;
+  }
+
+  // draws the message, measures the distance to its edge everywhere and packs small letters along the strokes
+  function layoutText(lines, vw, vh, font) {
+    var x = d.createElement('canvas').getContext('2d');
+    x.font = font.replace('$', '200px');
+    var L = lines.map(function (s) {
+      var m = x.measureText(s);
+      return { s: s, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, l: m.actualBoundingBoxLeft, a: m.actualBoundingBoxAscent, b: m.actualBoundingBoxDescent };
+    });
+    var maxW = vw * (vw > vh ? 0.78 : 0.86), maxH = vh * (vw > vh ? 0.55 : 0.5);
+    var base = Math.min.apply(null, L.map(function (l) { return maxW / l.w; }));
+    L.forEach(function (l) { l.k = Math.max(base, Math.min(maxW * 0.62 / l.w, base * 1.7)); });
+    var gap = 0.12;
+    function total() { return L.reduce(function (h, l, i) { return h + (l.a + l.b) * l.k + (i ? gap * 200 * l.k : 0); }, 0); }
+    var th = total(); if (th > maxH) L.forEach(function (l) { l.k *= maxH / th; });
+    th = total();
+    var W = Math.max.apply(null, L.map(function (l) { return l.w * l.k; })), cy = vh * (vw > vh ? 0.425 : 0.45);
+    return { L: L, W: W, th: th, gap: gap, font: font, cy: cy, box: [vw / 2, cy, W / 2, th / 2] };
+  }
+
+  function* letteringGen(lay, vw, vh, rand, want) {
+    var c = d.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+    var face = function (s) { return lay.font.replace('$', s + 'px'); }, L = lay.L, W = lay.W, th = lay.th, gap = lay.gap;
+    var pad = 26, q = Math.min(1.6, 1500 / (W + pad * 2));
+    var cw = Math.ceil((W + pad * 2) * q), ch = Math.ceil((th + pad * 2) * q);
+    var X0 = vw / 2 - W / 2 - pad, Y0 = lay.cy - th / 2 - pad;
+    c.width = cw; c.height = ch;
+    x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+    var groups = [], y = pad, word = 0;
+    L.forEach(function (l, li) {
+      if (li) y += gap * 200 * l.k;
+      var fs = 200 * l.k, bx = pad + (W - l.w * l.k) / 2 + l.l * l.k, by = y + l.a * l.k;
+      x.setTransform(q, 0, 0, q, 0, 0); x.font = face(fs.toFixed(2)); x.fillText(l.s, bx, by);
+      for (var i = 0; i < l.s.length; i++) {
+        if (l.s[i] === ' ') { word++; continue; }
+        var x0 = bx + x.measureText(l.s.slice(0, i)).width, x1 = bx + x.measureText(l.s.slice(0, i + 1)).width;
+        groups.push({ x0: x0, x1: x1, y0: y, y1: y + (l.a + l.b) * l.k, cx: X0 + (x0 + x1) / 2, cy: Y0 + y + (l.a + l.b * 0.3) * l.k / 2, line: li, word: word });
+      }
+      word++;
+      l.y0 = y; y += (l.a + l.b) * l.k; l.y1 = y;
+    });
+    yield;
+    var img = x.getImageData(0, 0, cw, ch).data, N = cw * ch, i, j, k;
+    // exact distance transform (Felzenszwalb), inside and outside
+    var INF = 1e12, ins = new Float64Array(N), out = new Float64Array(N);
+    for (i = 0; i < N; i++) { var a = img[i * 4 + 3] / 255; ins[i] = a >= 0.5 ? INF : 0; out[i] = a >= 0.5 ? 0 : INF; }
+    var M = Math.max(cw, ch), f = new Float64Array(M), dd = new Float64Array(M), v = new Int32Array(M), z = new Float64Array(M + 1);
+    function edt(n) {
+      var kk = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+      for (var qq = 1; qq < n; qq++) {
+        var s;
+        do { var r = v[kk]; s = (f[qq] + qq * qq - f[r] - r * r) / (2 * qq - 2 * r); } while (s <= z[kk] && --kk > -1);
+        kk++; v[kk] = qq; z[kk] = s; z[kk + 1] = INF;
+      }
+      kk = 0;
+      for (var p = 0; p < n; p++) { while (z[kk + 1] < p) kk++; var g = p - v[kk]; dd[p] = g * g + f[v[kk]]; }
+    }
+    yield;
+    var both = [ins, out];
+    for (k = 0; k < 2; k++) {
+      var G = both[k];
+      for (i = 0; i < cw; i++) { for (j = 0; j < ch; j++) f[j] = G[j * cw + i]; edt(ch); for (j = 0; j < ch; j++) G[j * cw + i] = dd[j]; if (i % 160 === 159) yield; }
+      for (j = 0; j < ch; j++) { for (i = 0; i < cw; i++) f[i] = G[j * cw + i]; edt(cw); for (i = 0; i < cw; i++) G[j * cw + i] = dd[i]; if (j % 120 === 119) yield; }
+    }
+    var sd = new Float32Array(N), area = 0;
+    for (i = 0; i < N; i++) {
+      var al = img[i * 4 + 3] / 255;
+      sd[i] = (ins[i] > 0 ? Math.sqrt(ins[i]) - 0.5 : -(Math.sqrt(out[i]) - 0.5));
+      if (al > 0.02 && al < 0.98) sd[i] = al - 0.5;
+      sd[i] /= q; if (sd[i] > 0) area++;
+    }
+    yield;
+    area /= q * q;
+    var nl = L.length;
+    function groupAt(px, py) {
+      var best = 0, bd = 1e9;
+      for (var g = 0; g < groups.length; g++) {
+        var G = groups[g];
+        var dx = px < G.x0 ? G.x0 - px : px > G.x1 ? px - G.x1 : 0, dy = py < G.y0 ? G.y0 - py : py > G.y1 ? py - G.y1 : 0;
+        var ds = dx + dy * 3; if (ds < bd) { bd = ds; best = g; }
+      }
+      return best;
+    }
+    // words go off one after another, letters inside a word in a quick random volley
+    var gt = 0; groups.forEach(function (G, gi) { if (gi && (G.word !== groups[gi - 1].word)) gt += 0.34; G.delay = gt + rand() * 0.26; });
+    var maxX = W + pad * 2;
+    function orderOf(px, li) { return nl > 1 ? (li / nl) * 0.62 + (px / maxX) * (1 - 0.62 * (nl - 1) / nl) : px / maxX; }
+    var tex = new Float32Array(N * 4), colG = [];
+    for (i = 0; i < cw; i++) { colG[i] = L.map(function (l) { return groupAt(i / q, (l.y0 + l.y1) / 2); }); }
+    for (j = 0; j < ch; j++) {
+      var pyy = j / q, li = 0;
+      for (k = 1; k < nl; k++) if (pyy > (L[k - 1].y1 + L[k].y0) / 2) li = k;
+      for (i = 0; i < cw; i++) { var o = (j * cw + i) * 4; tex[o] = sd[j * cw + i]; tex[o + 1] = orderOf(i / q, li); tex[o + 2] = groups[colG[i][li]].delay; tex[o + 3] = 1; }
+      if (j % 100 === 99) yield;
+    }
+    // smooth copy of the field for directions
+    var sm = new Float32Array(sd), tmp = new Float32Array(N), R = Math.max(1, Math.round(1.6 * q));
+    for (k = 0; k < 2; k++) {
+      for (j = 0; j < ch; j++) { var acc = 0, row = j * cw; for (i = -R; i <= R; i++) acc += sm[row + Math.min(cw - 1, Math.max(0, i))]; for (i = 0; i < cw; i++) { tmp[row + i] = acc / (2 * R + 1); acc += sm[row + Math.min(cw - 1, i + R + 1)] - sm[row + Math.max(0, i - R)]; } }
+      for (i = 0; i < cw; i++) { acc = 0; for (j = -R; j <= R; j++) acc += tmp[Math.min(ch - 1, Math.max(0, j)) * cw + i]; for (j = 0; j < ch; j++) { sm[j * cw + i] = acc / (2 * R + 1); acc += tmp[Math.min(ch - 1, j + R + 1) * cw + i] - tmp[Math.max(0, j - R) * cw + i]; } }
+      yield;
+    }
+    // packing: rows of letters that follow the outline
+    var r0 = clamp(Math.sqrt(area * 0.92 / (Math.PI * want)), 1.7, 7);
+    var cell = r0 * 0.7, gw = Math.ceil(cw / q / cell) + 1, gh = Math.ceil(ch / q / cell) + 1, grid = new Int32Array(gw * gh).fill(-1);
+    var pts = [], cand = [];
+    for (j = 1; j < ch - 1; j++) for (i = 1; i < cw - 1; i++) {
+      var D = sd[j * cw + i];
+      if (D < r0 * 0.42) continue;
+      var lv = (D - r0 * 0.8) / (r0 * 1.62), e = Math.abs(lv - Math.round(lv));
+      if (D < r0 * 0.8) e = 0.5 + (r0 * 0.8 - D) / r0;
+      cand.push([Math.round(e * 9) * 1e7 + (Math.floor((i + j * 0.35) / 14) * 997 % 9973) * 100 + rand() * 90, i, j]);
+    }
+    yield;
+    cand.sort(function (a, b) { return a[0] - b[0]; });
+    yield;
+    for (k = 0; k < cand.length; k++) {
+      var px = cand[k][1] / q, py = cand[k][2] / q, D2 = sd[cand[k][2] * cw + cand[k][1]];
+      var rr = Math.min(r0, Math.max(r0 * 0.55, D2 * 1.1)), gx = px / cell | 0, gy = py / cell | 0, ok = true;
+      for (var yy = Math.max(0, gy - 3); ok && yy <= Math.min(gh - 1, gy + 3); yy++) for (var xx = Math.max(0, gx - 3); xx <= Math.min(gw - 1, gx + 3); xx++) {
+        var h = grid[yy * gw + xx]; if (h < 0) continue;
+        var P = pts[h], ddx = P.x - px, ddy = P.y - py, m2 = (P.r + rr) * 0.8;
+        if (ddx * ddx + ddy * ddy < m2 * m2) { ok = false; break; }
+      }
+      if (!ok) continue;
+      grid[gy * gw + gx] = pts.length;
+      var ii = cand[k][1], jj = cand[k][2], s2 = Math.max(1, Math.round(q));
+      var gX = sm[jj * cw + Math.min(cw - 1, ii + s2)] - sm[jj * cw + Math.max(0, ii - s2)], gY = sm[Math.min(ch - 1, jj + s2) * cw + ii] - sm[Math.max(0, jj - s2) * cw + ii];
+      var ang = Math.hypot(gX, gY) > 0.12 ? Math.atan2(gX, -gY) : 0;          // along the stroke
+      if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+      var lix = 0; for (var kk2 = 1; kk2 < nl; kk2++) if (py > (L[kk2 - 1].y1 + L[kk2].y0) / 2) lix = kk2;
+      var G2 = groups[colG[ii][lix]];
+      pts.push({ x: px, y: py, r: rr, a: ang, o: orderOf(px, lix), g: G2 });
+      if (k % 20000 === 19999) yield;
+    }
+    pts.forEach(function (p) { p.x += X0; p.y += Y0; });
+    return { pts: pts, tex: tex, tw: cw, th: ch, rect: [X0, Y0, cw / q, ch / q], groups: groups, r0: r0 };
+  }

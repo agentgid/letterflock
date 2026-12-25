@@ -1,0 +1,67 @@
+  /* ------------------------------------------------------------------ triggers from the script tag */
+  function typing(e) {
+    var t = e.target;
+    return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)));
+  }
+  function autoInit(el) {
+    if (!el || !el.hasAttribute('data-when') && !el.hasAttribute('data-text')) return;
+    var ds = el.dataset;
+    var whenList = (ds.when || 'click').split(/[\s,]+/);
+    var base = { text: ds.text || defaultText(), sound: ds.sound !== 'off' };
+    if (ds.hold) base.hold = parseFloat(ds.hold);
+    if (ds.veil) base.veil = parseFloat(ds.veil);
+    if (ds.font) base.font = ds.font;
+    if (ds.credit === 'off') base.credit = false;
+    var until = ds.until;
+    if (until && new Date() > new Date(until + 'T23:59:59')) return;
+    var storeKey = 'letterflock:' + location.pathname + ':' + base.text;
+    function once(tag) {
+      try { var k = storeKey + ':' + tag + ':' + new Date().toDateString(); if (localStorage.getItem(k)) return false; localStorage.setItem(k, '1'); } catch (e) {}
+      return true;
+    }
+    function go(extra) { play(Object.assign({}, base, extra || {})); }
+    whenList.forEach(function (when) {
+      if (when === 'load') {
+        var start = function () { if (once('load')) setTimeout(function () { go({ sound: false }); }, parseFloat(ds.delay || '1200')); };
+        if (d.readyState === 'complete') start(); else w.addEventListener('load', start);
+      } else if (when === 'midnight') {
+        var now = new Date(), ny = new Date(now.getFullYear() + 1, 0, 1);
+        var ms = ny - now;
+        if (ms < 8 * 86400000) setTimeout(function () { go({ text: 'Happy New Year|' + ny.getFullYear(), sound: false }); }, ms);
+        if (now.getMonth() === 0 && now.getDate() <= 2) {
+          var st = function () { if (once('newyear')) setTimeout(function () { go({ text: 'Happy New Year|' + now.getFullYear(), sound: false }); }, 1500); };
+          if (d.readyState === 'complete') st(); else w.addEventListener('load', st);
+        }
+      } else if (when === 'konami') {
+        var seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'], pos = 0;
+        w.addEventListener('keydown', function (e) {
+          if (typing(e)) return;
+          var k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+          pos = k === seq[pos] ? pos + 1 : (k === seq[0] ? 1 : 0);
+          if (pos === seq.length) { pos = 0; go(); }
+        });
+      } else if (when === 'click') {
+        d.addEventListener('click', function (e) {
+          var t = e.target && e.target.closest && e.target.closest('[data-letterflock]');
+          if (!t) return;
+          e.preventDefault();
+          var txt = t.getAttribute('data-letterflock');
+          go({ text: txt && txt !== 'true' ? txt : base.text, origin: { x: e.clientX, y: e.clientY } });
+        });
+      } else if (when.indexOf('word:') === 0) {
+        var secret = when.slice(5).toLowerCase(), buf = '';
+        w.addEventListener('keydown', function (e) {
+          if (!e.key || e.key.length !== 1 || typing(e)) return;
+          buf = (buf + e.key.toLowerCase()).slice(-secret.length);
+          if (buf === secret) { buf = ''; go(); }
+        });
+      }
+    });
+  }
+  if (d && currentScript) {
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { autoInit(currentScript); });
+    else autoInit(currentScript);
+  }
+
+  return { play: play, stop: stop, version: VERSION, isPlaying: function () { return !!active; }, defaultText: defaultText };
+});

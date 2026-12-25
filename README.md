@@ -2,11 +2,11 @@
 
 # ✦ LetterFlock
 
-**The letters of your web page take off like a flock of starlings,<br>spell your message, and fly back home.**
+**The letters of your web page take off like a flock of starlings,<br>write your message in gold, go off as fireworks, and fly back home.**
 
-<img src="media/hero.gif" width="800" alt="The letters of a web page fly up, swirl like a murmuration, spell HAPPY NEW YEAR 2027 in their own fonts and colours, then land back in place">
+<img src="media/hero.gif" width="800" alt="Dusk falls over a web page, its letters fly up and fold like a murmuration, write Happy New Year 2027 in gold, burst into fireworks and land back in place">
 
-One script tag · no dependencies · about 11 KB gzipped · MIT
+One script tag · no dependencies · WebGL2 · 35 KB gzipped with its own font · MIT
 
 [**Live demo**](https://agentgid.github.io/letterflock/) · [Try it on any site](https://agentgid.github.io/letterflock/#bookmarklet) · [Add it to your site](#quick-start)
 
@@ -16,24 +16,24 @@ One script tag · no dependencies · about 11 KB gzipped · MIT
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-8DubjiMiWOg56yWIFOIKxdC4BaN8kvil7CXO0bJpwkq45F5SF/qhw8eXFWyrzuwk" crossorigin="anonymous"
+        integrity="sha384-tn4YCNdD9FYq/LwBEDQAjx4ZPjHRfoLUk53GBVWpCWjIKY+4foB5y/Z0EAw0lHSk" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
-At 00:00 on January 1, everyone who has your page open watches its letters lift off and spell **HAPPY NEW YEAR 2027**. People who open the page on January 1 or 2 see it once a day when it loads. After `data-until` the script does nothing, so it can stay on the page.
+At 00:00 on January 1, everyone who has your page open watches the sun go down over it, its letters lift off and write **Happy New Year 2027**. People who open the page on January 1 or 2 see it once a day when it loads. After `data-until` the script does nothing, so it can stay on the page.
 
 Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-8DubjiMiWOg56yWIFOIKxdC4BaN8kvil7CXO0bJpwkq45F5SF/qhw8eXFWyrzuwk" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-tn4YCNdD9FYq/LwBEDQAjx4ZPjHRfoLUk53GBVWpCWjIKY+4foB5y/Z0EAw0lHSk" crossorigin="anonymous" defer data-when="click"></script>
 
-<button data-letterflock="HAPPY NEW YEAR|2027">🎆 Celebrate</button>
+<button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```
 
 ## On real pages
 
-We injected the script into a few public pages on our own machine. Every letter you see flying is the page's own text, in its own font and colour.
+We injected the script into a few public pages on our own machine. Every letter you see is the page's own text in its own font, down to the band that turns around the message: you can read the page in it.
 
 <img src="media/github.gif" width="800" alt="LetterFlock on a GitHub repository page">
 
@@ -57,9 +57,10 @@ Combine them with spaces: `data-when="midnight konami"`.
 
 | Attribute | Default | What it does |
 |---|---|---|
-| `data-text` | `HAPPY NEW YEAR\|<year>` | The message. `\|` starts a new line. |
-| `data-hold` | `2.2` | Seconds the message stays. |
-| `data-veil` | `0.78` | How much the page fades behind the message, 0 to 0.95. |
+| `data-text` | `Happy New Year\|<year>` | The message. `\|` starts a new line. |
+| `data-font` | built-in | A CSS font for the message, `$` stands for the size: `900 $ "My Brand"`. |
+| `data-hold` | `2.6` | Seconds the message stays. |
+| `data-veil` | `0.94` | How dark the night over the page gets, 0 to 1. |
 | `data-delay` | `1200` | For `load`: milliseconds to wait. |
 | `data-sound` | on | `off` mutes the click, Konami and word triggers. Load and midnight are always silent. |
 | `data-until` | none | `YYYY-MM-DD`. After this date the script does nothing. |
@@ -75,22 +76,24 @@ npm install github:agentgid/letterflock
 import LetterFlock from 'letterflock';
 
 LetterFlock.play({
-  text: 'SHIP IT|2027',   // | = new line
+  text: 'Ship it|2027',   // | = new line
   sound: true,            // call it from a click, browsers only allow audio after a gesture
-  hold: 2.5,
+  hold: 3,
 }).then(() => console.log('every letter is home'));
 ```
 
 | Option | Default | |
 |---|---|---|
-| `text` | `HAPPY NEW YEAR\|<year>` | The message. In December the year is next year. |
+| `text` | `Happy New Year\|<year>` | The message. In December the year is next year. |
+| `font` | built-in | CSS font for the message, `$` = size: `'900 $ "My Brand"'`. The font has to be loaded on the page. |
 | `root` | `document.body` | Take letters only from this element. |
-| `sound` | `false` | Synthesized wing flutter, a bell chime and landing ticks (WebAudio, no files). |
-| `hold` | `2.2` | Seconds the message stays. |
-| `veil` | `0.78` | Page fade behind the message. |
-| `origin` | top centre | `{x, y}` in viewport pixels where the flock lifts off. |
-| `maxLetters` | auto | 0 = by screen size and CPU, up to 3200 letters. |
-| `seed` | random | Same seed, same flight. |
+| `sound` | `false` | Wings, a rising shimmer, a chord, fireworks and landing ticks. Synthesized with WebAudio, no files. |
+| `hold` | `2.6` | Seconds the message stays. |
+| `veil` | `0.94` | How dark the night over the page gets. |
+| `origin` | bottom centre | `{x, y}` in viewport pixels where dusk starts to spread. |
+| `scanLimit` | `12000` | Characters read from the page. |
+| `maxDpr` | `2` | Highest pixel ratio to draw at. |
+| `seed` | random | Same seed, same show. |
 | `credit` | `true` | Small corner link while the message is shown. |
 | `onDone` | | Called when the last letter has landed. |
 | `manual` | `false` | You drive the clock yourself, see [Recording a video](#recording-a-video). |
@@ -124,7 +127,8 @@ With `manual: true` nothing moves until you call `step`, so a headless browser c
 ```js
 const audio = new OfflineAudioContext(2, 48000 * 20, 48000);
 const run = LetterFlock.play({ manual: true, seed: 7, sound: true, audioContext: audio });
-while (run.controller.step(1 / 30)) {
+await run.controller.ready;
+while (run.controller.step(1 / 60)) {
   // take a screenshot here
 }
 const soundtrack = await audio.startRendering();
@@ -133,22 +137,25 @@ const soundtrack = await audio.startRendering();
 All demo videos in this repo were made this way. [`scripts/record.mjs`](scripts/record.mjs) does it for any URL with Playwright and ffmpeg:
 
 ```bash
-node scripts/record.mjs https://example.com example.mp4 --text "HAPPY NEW YEAR|2027"
+node scripts/record.mjs https://example.com example.mp4 --text "Happy New Year|2027"
 ```
 
 ## How it works
 
 1. **Find every visible glyph.** A tree walk over text nodes, open shadow roots included, and one `Range` per character give each letter's box, font and colour.
-2. **Hide the originals without touching them.** The [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API) paints the chosen ranges transparent. No wrapping spans, no class changes, nothing for your framework to notice.
-3. **Draw them on one canvas.** Each letter is a cached sprite in its own font at its sub-pixel position, so take-off and landing are seamless.
-4. **Fly like starlings.** A drifting attractor and a curl-noise field turn a few thousand letters into one murmuration that stretches, splits and folds.
-5. **Spell the message with what is there.** The flock picks letters that exist on the page, keeps their typefaces and colours, and grows them into your words.
-6. **Land on the exact pixel.** Each letter flies home and its highlight is removed as it lands. When the last one is back, the canvas, the style tag and the credit link are removed.
+2. **Hide the originals without touching them.** The [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API) paints those ranges transparent. No wrapping spans, no class changes, nothing for your framework to notice.
+3. **Draw them again, exactly there.** Every look of every letter goes into one texture in its own font, at its own sub-pixel position. The first frame on the canvas matches the page pixel for pixel, so nobody sees the switch.
+4. **Fly on the graphics card.** Position, wing beat and lighting of every letter are a function of time in the vertex shader, so the page's main thread has almost nothing to do. The flock is a few soft sheets folding in 3D: where they fold, letters pile up, and that is what makes a murmuration look like one.
+5. **Turn ink into metal.** Letters reflect a small procedural sky: grey text turns gold, links keep their colour. They also draw into a second, half-size light buffer that fades slowly and is blurred four times. That gives the trails and the glow.
+6. **Write the message.** An exact distance transform of the lettering tells where the strokes are and which way they run. Letters are packed along them like sequins, on top of a bevelled gold edge drawn from the same distance field.
+7. **Fireworks, dawn, home.** Each character bursts in its own colour, the night leaves the way it came, and every letter flies back to its own spot. Then the canvas, the style tag and the credit link are removed.
 
 ## Good to know
 
 - Your text nodes are never modified. During the show LetterFlock adds one `<canvas>`, one `<style>` and the credit link, and removes all three at the end.
-- Visitors with `prefers-reduced-motion` get a calm fade-in of the message instead of the flight. Browsers without the Highlight API get the same calm version.
+- Visitors with `prefers-reduced-motion` get a calm fade-in of the message instead of the flight. Browsers without the Highlight API or WebGL2, and pages with almost no text, get the same calm version.
+- If a graphics card can't keep up, the show draws fewer pixels in mid-air and goes back to full resolution for the landing.
+- The built-in font covers Latin letters with accents. Messages in other scripts use Georgia or the visitor's serif font, or the one you pass in `font`.
 - Scrolling is paused during the show. `Esc`, a click or tap, resizing the window or switching tabs lands everything at once.
 - Text in inputs, textareas, `contenteditable`, SVG, canvas, iframes and anything inside `data-letterflock-ignore` stays where it is.
 - The CSS Custom Highlight API is marked Baseline 2025 (newly available) on MDN.
@@ -157,10 +164,12 @@ node scripts/record.mjs https://example.com example.mp4 --text "HAPPY NEW YEAR|2
 
 ```bash
 npm install
-npm run build   # dist/, docs/letterflock.min.js and the integrity hashes from src/letterflock.js
+npm run build   # dist/, docs/letterflock.min.js and the integrity hashes from src/ and fonts/
 npm test        # needs Playwright: npm i -D playwright
 ```
 
 ## License
 
-MIT. Made by [AgentGid](https://agentgid.com).
+The code is MIT. The built-in lettering font is a renamed subset of [Playfair Display](https://github.com/clauseggers/Playfair-Display) Black Italic by The Playfair Display Project Authors, under the [SIL Open Font License 1.1](fonts/OFL.txt).
+
+Made by [AgentGid](https://agentgid.com).

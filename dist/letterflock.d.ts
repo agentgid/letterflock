@@ -1,26 +1,26 @@
 export interface LetterFlockOptions {
-  /** Message to spell. `|` starts a new line. Default: "HAPPY NEW YEAR|<next year>" in December, the current year otherwise. */
+  /** Message to write. `|` starts a new line. Default: "Happy New Year|<next year>" in December, the current year otherwise. */
   text?: string;
+  /** CSS font for the message, `$` stands for the size: '900 $ "My Brand"'. Default: the built-in display italic. */
+  font?: string | null;
   /** Where to take letters from. Default: document.body */
   root?: Element;
-  /** Max letters in the flock. 0 = automatic by screen size and CPU. */
-  maxLetters?: number;
-  /** Stop scanning after this many characters. Default 9000. */
+  /** Stop scanning after this many characters. Default 12000. */
   scanLimit?: number;
-  /** Synthesized flutter, chime and landing ticks (WebAudio). Default false. */
+  /** Synthesized wings, chord, fireworks and landing ticks (WebAudio). Default false. */
   sound?: boolean;
-  /** Same seed, same flight. */
+  /** Same seed, same show. */
   seed?: number;
   /** You drive the clock with `controller.step(dt)` (video capture). Default false. */
   manual?: boolean;
-  /** Where the flock lifts off from, e.g. a click point. */
+  /** Where dusk starts to spread, e.g. a click point. Default: bottom centre. */
   origin?: { x: number; y: number } | null;
-  /** How much the page fades behind the message, 0..0.95. Default 0.78. */
+  /** How dark the night over the page gets, 0..1. Default 0.94. */
   veil?: number;
-  /** Seconds the message stays. Default 2.2. */
+  /** Seconds the message stays. Default 2.6. */
   hold?: number;
-  /** How tightly the flock keeps together. Default 0.9. */
-  pull?: number;
+  /** Highest device pixel ratio to draw at. Default 2. */
+  maxDpr?: number;
   /** Small "LetterFlock" link in the corner while the message is shown. Default true. */
   credit?: boolean;
   /** Render the sound into this (Offline)AudioContext instead of the speakers. */
@@ -32,6 +32,8 @@ export interface LetterFlockOptions {
 }
 
 export interface LetterFlockController {
+  /** Resolves when the letters are read and the first frame is on the canvas. Wait for it before the first step. */
+  readonly ready: Promise<boolean>;
   /** Advance the show by `dt` seconds and draw. Returns false once it is over. */
   step(dt: number): boolean;
   /** Fly everything home now. */
