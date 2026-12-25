@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Profile Party: a New Year party in your friend's profile</title>
-<meta name="description" content="Put in a screenshot of your friend's profile. The photos grow legs, the letters dance, and you get a New Year video to send. Everything happens in your browser.">
+<title>Profile Party: turn your friend into a singing banana</title>
+<meta name="description" content="Put in a screenshot of your friend's profile, pick a scene and a costume, and get a New Year video to send. Boy band, TV shopping, wildlife film, soap opera. Everything happens in your browser.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="Your friend's profile, when nobody is looking">
-<meta property="og:description" content="Put in a screenshot, type a name, get a New Year party video to send. Free, and the picture stays on your device.">
+<meta property="og:title" content="Turn your friend into a singing banana">
+<meta property="og:description" content="Put in a screenshot, pick a scene and a costume, get a New Year video to send. Free, and the picture stays on your device.">
 <meta property="og:image" content="https://agentgid.github.io/letterflock/profile-party/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://agentgid.github.io/letterflock/profile-party/"><meta property="og:type" content="website">
@@ -56,11 +56,17 @@
   ol { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 40px; }
   ol li { counter-increment: n; display: flex; gap: 14px; } ol li::before { content: counter(n); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--ink); font: 700 15px/26px var(--sans); text-align: center; }
 
-  form { display: grid; gap: 16px; max-width: 460px; }
+  form { display: grid; gap: 14px; max-width: 600px; } form > * { min-width: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } legend { padding: 0; margin: 0 0 8px; color: var(--soft); font-weight: 500; font-size: 16px; }
+  .strip { display: grid; gap: 10px; } #scenes { grid-template-columns: repeat(5, minmax(0, 1fr)); } #suits { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .pickone { position: relative; display: block; cursor: pointer; font-weight: 600; font-size: 14px; line-height: 1.25; text-align: center; color: var(--soft); } .pickone input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .pickone canvas { display: block; width: 100%; border-radius: 12px; background: var(--panel); margin: 0 0 6px; } #scenes canvas { aspect-ratio: 9 / 13; } #suits canvas { aspect-ratio: 4 / 5; border-radius: 10px; margin-bottom: 4px; } #suits .pickone { font-size: 12px; overflow-wrap: anywhere; }
+  .pickone span { font: inherit; color: inherit; display: block; hyphens: auto; } .pickone:hover canvas { background: #3a2380; } .pickone:has(input:checked) { color: var(--gold); } .pickone input:checked + canvas { box-shadow: 0 0 0 3px var(--night), 0 0 0 6px var(--gold); } .pickone input:focus-visible + canvas { outline: 3px solid #fff; outline-offset: 7px; }
   label { display: grid; gap: 6px; font-weight: 600; } label span { color: var(--soft); font-weight: 500; font-size: 16px; }
   input[type=text] { width: 100%; background: #fff; color: var(--ink); border: 0; border-radius: 12px; padding: 13px 16px; font-size: 19px; font-weight: 600; }
-  form select { width: 100%; height: 55px; padding: 12px; font-size: 17px; } form input[type=text] { height: 55px; }
-  .two { display: grid; align-items: end; grid-template-columns: 1fr 1fr; gap: 14px; }
+  form select { width: 100%; height: 50px; padding: 10px; font-size: 16px; } form input[type=text] { height: 50px; font-size: 17px; padding: 10px 14px; }
+  .three { display: grid; align-items: end; grid-template-columns: 1fr 1.25fr 1.1fr; gap: 14px; } .three > label > span { font-size: 15px; }
+  .go { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; } .go .big { padding: 12px 16px; }
   .row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
   .msg { margin: 0; min-height: 1.6em; color: var(--gold); }
   .bar { height: 14px; border-radius: 9px; background: var(--deep); overflow: hidden; border: 1px solid var(--line); } .bar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 9px; transition: width .2s; }
@@ -68,7 +74,7 @@
 
   /* the screen is one of the guests: arms, legs and a hat */
   .guest { position: relative; justify-self: center; width: min(100%, calc((100vh - 262px) * .5625)); min-width: 250px; margin: 40px auto 140px; }
-  .stagebox { align-self: end; }
+  .stagebox { align-self: end; } .busy .stagebox { align-self: start; } .busy .side { padding-bottom: 184px; }
   .guest.wide { width: 100%; min-width: 0; }
   .screen { position: relative; z-index: 2; padding: 8px; border-radius: 26px; background: #fff; }
   .screen video, .screen canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; }
@@ -88,8 +94,10 @@
     .wrap { padding: 0 20px; } header { padding: 14px 0; } #ui { width: 112px; padding: 8px 6px; } .logo { font-size: 22px; } .logo a { font-size: 14px; } .scene { min-height: 0; }
     main { grid-template-columns: minmax(0, 1fr); } .side { padding-bottom: 0; } .big { width: 100%; } .lead { font-size: 17.5px; }
     .stagebox { position: relative; margin: 0 -20px; } .floor { height: 150px; } .guest { width: min(66vw, 330px); min-width: 0; margin: 78px auto 122px; }
-    .busy .side { order: 2; padding: 22px 0 36px; } .busy .guest { margin-top: 48px; width: min(70vw, 360px); } .busy .guest.wide { width: calc(100% - 40px); margin-bottom: 40px; }
+    .busy .side { order: 2; padding: 22px 0 36px; } .busy .stagebox { align-self: auto; } .busy .guest { margin-top: 48px; width: min(70vw, 360px); } .busy .guest.wide { width: calc(100% - 40px); margin-bottom: 40px; }
     ol { grid-template-columns: 1fr; }
+    .strip, #scenes, #suits { display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 6px 20px 8px; scroll-snap-type: x proximity; scrollbar-width: none; } .strip::-webkit-scrollbar { display: none; }
+    #scenes .pickone { flex: 0 0 104px; } #suits .pickone { flex: 0 0 78px; font-size: 13px; } .pickone { scroll-snap-align: center; } .three { grid-template-columns: 1fr 1fr; } .three label:first-child { grid-column: 1 / -1; } .go .big { font-size: 18px; }
   }
   @media (prefers-reduced-motion: reduce) { .live * { animation: none !important; } }
 </style>
@@ -108,14 +116,15 @@
     </div>
     <form id="form" hidden autocomplete="off">
       <p class="msg" id="msg" role="status"></p>
-      <label><span data-t="name"></span><input type="text" id="name" maxlength="24" enterkeyhint="go"></label>
-      <div class="two"><label><span data-t="from"></span><input type="text" id="from" maxlength="24" enterkeyhint="go"></label><label><span data-t="greet"></span><select id="lang"></select></label></div>
-      <button class="big" id="start" type="submit"></button>
+      <fieldset class="picks" hidden><legend data-t="scene"></legend><div class="strip" id="scenes"></div></fieldset>
+      <fieldset class="picks" hidden><legend data-t="who"></legend><div class="strip" id="suits"></div></fieldset>
+      <div class="three"><label><span data-t="name"></span><input type="text" id="name" maxlength="24" enterkeyhint="go"></label><label><span data-t="from"></span><input type="text" id="from" maxlength="24" enterkeyhint="go"></label><label><span data-t="greet"></span><select id="lang"></select></label></div>
+      <div class="go"><button class="big" id="start" type="submit"></button><button class="big ghost" id="any" type="button" data-t="sur"></button></div>
       <div class="out" id="out" hidden>
         <p class="msg" id="state" role="status"></p><div class="bar" id="barbox"><i id="bar"></i></div>
         <div class="row" id="ready" hidden><button class="big" id="send" type="button" data-t="send"></button><button class="big" id="save" type="button" data-t="save"></button></div>
       </div>
-      <div class="row"><button class="quiet" id="other" type="button" data-t="other"></button></div>
+      <div class="row"><button class="quiet" id="refit" type="button" data-t="refit"></button><button class="quiet" id="other" type="button" data-t="other"></button></div>
       <p class="safe" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="safe"></span></p>
     </form>
     <input type="file" id="file" accept="image/*" hidden>
@@ -143,7 +152,7 @@
   'use strict';
   var BASE = '', FONTS = '../fonts/', P = ProfileParty, T = window.PP_TEXT, $ = function (id) { return document.getElementById(id); };
   var NAMES = { en: 'English', zh: '中文', es: 'Español', hi: 'हिन्दी', ar: 'العربية', pt: 'Português', fr: 'Français', de: 'Deutsch', ja: '日本語', ru: 'Русский', uk: 'Українська' };
-  var ui, image = null, avatar = null, found = null, show = null, ac = null, blob = null, job = 0, codec, touched = false, isDemo = false, stateKey = '', startKey = 'start';
+  var ui, image = null, avatar = null, found = null, show = null, ac = null, blob = null, job = 0, codecs = {}, touched = false, isDemo = false, stateKey = '', startKey = 'start', scene = 'band', who = 'banana', small = document.createElement('canvas'), SCENES = ['band', 'shop', 'wild', 'soap', 'party'];
 
   /* ---- language */
   Object.keys(NAMES).forEach(function (k) { [$('ui'), $('lang')].forEach(function (s) { var o = document.createElement('option'); o.value = k; o.textContent = NAMES[k]; s.appendChild(o); }); });
@@ -154,6 +163,31 @@
   function say(id, k) { $(id).dataset.k = k || ''; if (id === 'state') stateKey = k || ''; $(id).textContent = k ? T[ui][k] : ''; }
   $('ui').onchange = function () { speak(this.value); }; $('lang').onchange = function () { touched = true; stale(); };
   var asked = new URLSearchParams(location.search).get('lang'); speak(P.pickLang(asked || 'visitor').split('-')[0]);
+
+  /* ---- the scenes and the costumes: buttons with the friend already in them */
+  function buttons(box, list, group, W, H, now) { list.forEach(function (k) {
+    var l = document.createElement('label'), i = document.createElement('input'), c = document.createElement('canvas'), s = document.createElement('span'); l.className = 'pickone'; i.type = 'radio'; i.name = group; i.value = k; i.checked = k === now; c.width = W; c.height = H; c.setAttribute('aria-hidden', 'true'); s.dataset.t = group + '_' + k; l.append(i, c, s); box.appendChild(l);
+  }); }
+  buttons($('scenes'), SCENES, 'sc', 216, 312, scene); buttons($('suits'), P.who, 'w', 144, 180, who); speak(ui);
+  $('scenes').onchange = function (e) { scene = e.target.value; chosen(); }; $('suits').onchange = function (e) { P.thumb($('suits').querySelector('[value=' + who + ']').nextElementSibling, who, image, avatar); who = e.target.value; chosen(); scenery(); };
+  function chosen() { var on = !!show; halt(); forget(); say('msg', ''); if (on) start(); else poster(); }
+  function shape(w) { $('guest').classList.toggle('wide', w); }
+  function wide() { return scene === 'party' && image.width > image.height; }
+  var drawing = 0;
+  function poster() { var me = ++drawing, c = $('cv'); c.classList.remove('pick'); shape(wide()); return P.still(options({ canvas: small })).then(function (s) { if (me !== drawing || show) return; c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }); }
+  function suits() { document.querySelectorAll('#suits input').forEach(function (i) { P.thumb(i.nextElementSibling, i.value, image, avatar); }); }
+  // one after another, so that the page never stops
+  var turn = 0;
+  function scenery() {
+    var me = ++turn, L = Array.from(document.querySelectorAll('#scenes input')), cv = document.createElement('canvas');
+    (function next() { var i = L.shift(); if (!i || me !== turn || !image) return; if (show) { L.unshift(i); return setTimeout(next, 700); } setTimeout(function () { if (me !== turn) return; P.still(options({ scene: i.value, canvas: cv })).then(function (s) { if (me !== turn) return; var c = i.nextElementSibling, k = Math.max(c.width / s.width, c.height / s.height); c.getContext('2d').drawImage(s, (c.width - s.width * k) / 2, (c.height - s.height * k) * { band: 0.45, shop: 0.3, wild: 0.6, soap: 0.5, party: 0.9 }[i.value], s.width * k, s.height * k); next(); }); }, 30); })();
+  }
+  $('any').onclick = function () {
+    var other = function (list, now) { list = list.filter(function (k) { return k !== now; }); return list[Math.random() * list.length | 0]; }; scene = other(SCENES, scene); who = other(P.who.slice(1), who);
+    [['scenes', scene], ['suits', who]].forEach(function (p) { var i = document.querySelector('#' + p[0] + ' input[value=' + p[1] + ']'), b = $(p[0]); i.checked = true; if (b.scrollWidth > b.clientWidth) b.scrollTo({ left: i.parentNode.offsetLeft - b.clientWidth / 2 + 40, behavior: 'smooth' }); });
+    suits(); halt(); forget(); start(); scenery();
+  };
+  $('refit').onclick = function () { halt(); forget(); drawing++; say('msg', found && found.avatar ? 'face' : 'noface'); picking(); $('guest').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 
   /* ---- the picture */
   $('pick').onclick = $('other').onclick = function () { $('file').value = ''; $('file').click(); };
@@ -167,13 +201,14 @@
   function load(file, name) {
     halt(); forget(); isDemo = !!name;
     return createImageBitmap(file).then(function (bmp) {
-      image = P.frame(bmp); $('intro').hidden = true; $('form').hidden = false; $('main').classList.add('busy'); say('msg', 'busy'); $('video').pause(); $('video').hidden = true; $('cv').hidden = false; $('guest').classList.remove('live'); $('guest').classList.toggle('wide', image.width > image.height);
+      image = P.frame(bmp); $('intro').hidden = true; $('form').hidden = false; $('main').classList.add('busy'); say('msg', 'busy'); $('video').pause(); $('video').hidden = true; $('cv').hidden = false; $('guest').classList.remove('live'); document.querySelectorAll('.picks').forEach(function (e) { e.hidden = true; }); turn++; drawing++;
       if (name) $('name').value = name; else if ($('name').value === 'Biscuit') $('name').value = ''; plain(); scrollTo(0, 0);
       return new Promise(function (r) { setTimeout(r, 40); });
-    }).then(function () { found = P.cut(image); avatar = null; say('msg', found.avatar ? 'face' : 'noface'); picking(); if (!name && matchMedia('(pointer: fine)').matches) $('name').focus(); },
+    }).then(function () { found = P.cut(image); avatar = null; say('msg', found.avatar ? 'face' : 'noface'); picking(); if (found.avatar) dressing(); if (!name && matchMedia('(pointer: fine)').matches) $('name').focus(); },
       function () { say('msg', 'badimg'); $('intro').hidden = true; $('form').hidden = false; });
   }
-  function plain() { var c = $('cv'); c.width = image.width; c.height = image.height; c.getContext('2d').drawImage(image, 0, 0); }
+  function dressing() { document.querySelectorAll('.picks').forEach(function (e) { e.hidden = false; }); suits(); scenery(); }
+  function plain() { var c = $('cv'); shape(image.width > image.height); c.width = image.width; c.height = image.height; c.getContext('2d').drawImage(image, 0, 0); }
   function picking() {
     plain(); $('cv').classList.add('pick'); var a = avatar || found && found.avatar, c = $('cv'), x = c.getContext('2d'); if (!a) return;
     x.save(); x.beginPath(); x.rect(0, 0, c.width, c.height); x.moveTo(a.x + a.r + 10, a.y); x.arc(a.x, a.y, a.r + 10, 0, 2 * Math.PI, true); x.fillStyle = 'rgba(33,16,75,.62)'; x.fill('evenodd'); x.lineWidth = 12; x.strokeStyle = '#ffd98a'; x.setLineDash([26, 16]); x.beginPath(); x.arc(a.x, a.y, a.r + 14, 0, 7); x.stroke(); x.restore();
@@ -181,31 +216,34 @@
   $('cv').onclick = function (e) {
     if (!image || show || !$('cv').classList.contains('pick')) return; var b = this.getBoundingClientRect(), X = (e.clientX - b.left) / b.width * image.width, Y = (e.clientY - b.top) / b.height * image.height, r = (found && found.avatar ? found.avatar.r : image.width * (image.width > image.height ? 0.045 : 0.125));
     var near = (found && found.big || []).filter(function (t) { return t.kind !== 'tile' && X > t.x && X < t.x + t.w && Y > t.y && Y < t.y + t.h; })[0];
-    avatar = near ? { x: near.x + near.w / 2, y: near.y + near.h / 2, r: near.w / 2 } : { x: X, y: Y, r: r }; avatar.r = Math.min(avatar.r, avatar.x, avatar.y, image.width - avatar.x, image.height - avatar.y); if (avatar.r < 20) avatar = null; say('msg', 'face'); stale(); picking();
+    avatar = near ? { x: near.x + near.w / 2, y: near.y + near.h / 2, r: near.w / 2 } : { x: X, y: Y, r: r }; avatar.r = Math.min(avatar.r, avatar.x, avatar.y, image.width - avatar.x, image.height - avatar.y); if (avatar.r < 20) avatar = null; say('msg', 'face'); halt(); forget(); picking(); if (avatar) dressing();
   };
 
   /* ---- the party */
-  function options() { return { image: image, avatar: avatar, name: $('name').value.trim(), from: $('from').value.trim(), lang: $('lang').value, fonts: FONTS, seed: 7, canvas: $('cv') }; }
+  function options(more) { return Object.assign({ image: image, avatar: avatar, scene: scene, who: who, name: $('name').value.trim(), from: $('from').value.trim(), lang: $('lang').value, fonts: FONTS, seed: 7, canvas: $('cv') }, more); }
+  function coder() { var w = wide() ? 1920 : 1080, h = wide() ? 1080 : 1920; if (codecs[w] !== undefined) return Promise.resolve(codecs[w]); return P.codecs(w, h).then(function (c) { return codecs[w] = c; }); }
   function halt() { if (show) { var s = show; show = null; s.stop(); } $('guest').classList.remove('live'); setStart('start'); }
   function setStart(k) { startKey = k; $('start').textContent = T[ui][k]; $('start').classList.toggle('ghost', k === 'again'); }
   function forget() { job++; blob = null; $('out').hidden = true; $('ready').hidden = true; say('state', ''); }
-  function stale() { if (blob || !$('out').hidden) { halt(); forget(); if (image) picking(); } }
+  function stale() { if (blob || !$('out').hidden) { halt(); forget(); if (image) poster(); } }
   $('name').oninput = $('from').oninput = stale;
 
   $('form').onsubmit = function (e) {
-    e.preventDefault(); if (!image) return; if (show) { halt(); if (!blob) film(); else plain(); return; }
+    e.preventDefault(); if (!image) return; if (show) { halt(); if (!blob) film(); else poster(); return; } start();
+  };
+  function start() {
     if (document.activeElement) document.activeElement.blur();
-    var o = options(), AC = window.AudioContext || window.webkitAudioContext; if (!ac && AC) ac = new AC(); if (ac && ac.state !== 'running') ac.resume(); say('msg', ''); $('cv').classList.remove('pick'); setStart('stop'); $('guest').classList.add('live');
+    var o = options(), AC = window.AudioContext || window.webkitAudioContext; if (!ac && AC) ac = new AC(); if (ac && ac.state !== 'running') ac.resume(); say('msg', ''); drawing++; $('cv').hidden = false; $('video').hidden = true; $('video').pause(); $('cv').classList.remove('pick'); shape(wide()); setStart('stop'); $('guest').classList.add('live');
     var token = show = { stop: function () { token.off = true; } }, me = job;
-    Promise.all([P.codecs(image.width, image.height), P.voices(o.lang, BASE)]).then(function (r) {
-      if (token.off) return; codec = r[0]; o.voices = r[1]; o.record = !blob && !codec && !!P.mime() && !!ac; var run = P.live(o, ac); show = run;
+    Promise.all([coder(), P.sounds(o.scene, o.lang, BASE)]).then(function (r) {
+      if (token.off) return; o.voices = r[1]; o.record = !blob && !r[0] && !!P.mime() && !!ac; var run = P.live(o, ac); show = run;
       if (innerWidth <= 860) $('guest').scrollIntoView({ block: 'center', behavior: 'smooth' });
       run.done.then(function (r) { if (show !== run) return; show = null; $('guest').classList.remove('live'); setStart('again'); if (r instanceof Blob) finish(r); else if (r && !blob && me === job) film(); });
     });
-  };
+  }
   function film() {
-    var me = ++job, o = options(); $('out').hidden = false; $('ready').hidden = true; $('barbox').hidden = false; $('bar').style.width = '0'; say('state', 'making'); setStart('again');
-    (codec === undefined ? P.codecs(image.width, image.height).then(function (c) { codec = c; }) : Promise.resolve()).then(function () { return P.voices(o.lang, BASE); }).then(function (v) {
+    var me = ++job, o = options(), codec; $('out').hidden = false; $('ready').hidden = true; $('barbox').hidden = false; $('bar').style.width = '0'; say('state', 'making'); setStart('again');
+    coder().then(function (c) { codec = c; return P.sounds(o.scene, o.lang, BASE); }).then(function (v) {
       if (me !== job) return; if (!codec) { say('state', 'badvid'); $('barbox').hidden = true; return; } o.voices = v;
       return P.render(o, codec, BASE, function (k) { if (me === job) $('bar').style.width = Math.round(k * 100) + '%'; }, function () { return me !== job; }).then(function (b) { if (b && me === job) finish(b); });
     }).catch(function (e) { if (me === job) { console.error(e); say('state', 'badvid'); $('barbox').hidden = true; } });
@@ -229,6 +267,10 @@
   /* ---- the floor under it all */
   var fl = document.querySelector('.floor'), beat = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function floor() { P.floor(fl, beat, fl.clientWidth, fl.clientHeight, Math.min(2, devicePixelRatio || 1)); } floor(); addEventListener('resize', floor);
+  // the chosen costume tries out a few steps
+  var hot = null, step = 0; $('suits').addEventListener('pointerover', function (e) { var l = e.target.closest('.pickone'); hot = l && l.firstChild; }); $('suits').addEventListener('pointerleave', function () { hot = null; });
+  if (!calm) setInterval(function () { if (document.hidden || show || !image || document.querySelector('.picks').hidden) return; step += 0.08; [hot, document.querySelector('#suits input:checked')].forEach(function (i, n, L) { if (i && L.indexOf(i) === n) P.thumb(i.nextElementSibling, i.value, image, avatar, step); }); }, 41);
+  $('suits').addEventListener('pointerout', function (e) { var l = e.target.closest('.pickone'); if (l && image && !l.contains(e.relatedTarget)) P.thumb(l.children[1], l.firstChild.value, image, avatar); });
   if (!calm) setInterval(function () { if (document.hidden || !$('guest').classList.contains('live')) return; beat++; floor(); }, 508);
 })();
 </script>

@@ -45,16 +45,26 @@ There is a second show. While nobody is looking, the letters open their eyes, gr
 
 This one starts by itself when nobody has touched the page for 20 seconds. `LetterFlock.play({ show: 'party' })` starts it from your code: it waits until the mouse is still.
 
-## Profile Party: the same guests, in a friend's profile
+## Profile Party: turn your friend into a singing banana
 
-Not everybody has a website, but everybody has a friend. [**Profile Party**](https://agentgid.github.io/letterflock/profile-party/) takes a screenshot of a profile page, and the photos, the avatar and the letters in it throw a New Year party for its owner: a banner with their name, a conga line, cartoon voices in 11 languages, a gold card at the end. You save a 21-second video and send it.
+Not everybody has a website, but everybody has a friend. [**Profile Party**](https://agentgid.github.io/letterflock/profile-party/) takes a screenshot of a profile page. The avatar jumps out, puts on a costume and plays a scene with the photos and letters of the page. The video ends with a gold New Year card with the friend's name.
 
-[<img src="docs/media/profile-party-demo.jpg" width="320" alt="A corgi's profile page: the avatar and the photos have legs and party hats and dance under a banner that says Happy New Year, Biscuit!">](https://agentgid.github.io/letterflock/profile-party/)
+[<img src="docs/media/profile-party-demo.jpg" width="320" alt="A corgi's avatar in a banana costume sings on a stage under a screen that says Biscuit. Photos from the profile, with legs and party hats, dance behind it.">](https://agentgid.github.io/letterflock/profile-party/)
+
+| Scene | What happens |
+| --- | --- |
+| Boy band | A real song with karaoke: "You're the mayo in my salad" |
+| TV shopping | The friend is for sale. Runs on pizza, no refunds |
+| Wildlife film | A narrator whispers about a very rare creature until it hears music |
+| Soap opera | "I have to tell you the truth!" Fainting included |
+| Party | The photos and letters dance on the page itself, then act natural |
+
+Nine costumes: a hat, a banana, a shrimp, a goat, a chicken, a tree, a karaoke king, a ballerina and a burrito. Every scene is spoken or sung in 11 languages.
 
 - **The screenshot stays on your device.** The page finds the letters, the avatar and the photo grid in the browser and makes the video there. There is no server, no login, and nothing is loaded from the social network.
-- The people in the photos are never redrawn. Hats, eyes and legs are put around the pictures.
+- The people in the photos are never redrawn. Costumes, hats and legs are put around the pictures.
 - Saves an MP4 where the browser has WebCodecs. Other browsers record the show while it plays.
-- The source is in [`apps/profile-party`](apps/profile-party), built with `node apps/profile-party/build.mjs`.
+- The source is in [`apps/profile-party`](apps/profile-party), built with `node apps/profile-party/build.mjs`. A costume is one entry in `4-wardrobe.js`, a scene is one entry in `6-stages.js`.
 
 <sub>Biscuit the corgi and his photos are made up. Not affiliated with Instagram. Send it to people who will laugh.</sub>
 
@@ -226,6 +236,6 @@ npm test        # needs Playwright: npm i -D playwright
 
 The code is MIT. The lettering fonts are renamed subsets under the [SIL Open Font License 1.1](fonts/OFL.txt): Playfair Display (Latin, Cyrillic), Ma Shan Zheng (Chinese), Shippori Mincho B1 (Japanese), Rakkas (Arabic) and Rozha One (Devanagari). [`fonts/subset.py`](fonts/subset.py) shows how they were made. The party band plays Jingle Bells by J. L. Pierpont (1857).
 
-Profile Party writes its MP4 files with [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) by Vanilagy ([MIT](apps/profile-party/mp4-muxer.LICENSE)). Its voices were made with ElevenLabs, the demo photos with an image model.
+Profile Party writes its MP4 files with [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) by Vanilagy ([MIT](apps/profile-party/mp4-muxer.LICENSE)). Its voices, songs and sounds were made with ElevenLabs, the demo photos with an image model.
 
 Made by [AgentGid](https://agentgid.com).

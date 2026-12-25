@@ -14,10 +14,29 @@
     }).catch(function () { return []; });
   }
 
+  // the sounds of a skit: { id: AudioBuffer }. What does not load is simply not heard
+  function sounds(scene, lang, base) {
+    var K = SKITS[scene]; if (!SKITS[scene]) { var V; return voices(lang, base).then(function (v) { V = v; return load(['all']); }).then(function (f) { V.fx = f; return V; }); }
+    lang = VOICE[scene + '-' + lang] ? lang : lang === 'zh-hant' ? 'zh' : 'en'; return load(K.packs.concat(scene + '-' + lang));
+    function load(names) { var AC = w.OfflineAudioContext || w.webkitOfflineAudioContext, out = {}; return Promise.all(names.map(function (n) {
+      return (packs['/' + n] ? Promise.resolve() : script(base + 'sounds/' + n + '.js')).then(function () {
+        var c = new AC(2, RATE, RATE); return new Promise(function (res, rej) { c.decodeAudioData(bytes(packs['/' + n]), res, rej); }).then(function (b) {
+          VOICE[n].forEach(function (p) { var a = Math.round(p[1] * b.sampleRate), l = Math.min(b.length - a, Math.round((p[2] + 0.06) * b.sampleRate)), o = c.createBuffer(b.numberOfChannels, l, b.sampleRate), i; for (i = 0; i < b.numberOfChannels; i++) o.copyToChannel(b.getChannelData(i).subarray(a, a + l), i); out[p[0]] = o; });
+        });
+      }).catch(function () {});
+    })).then(function () { return out; }); }
+  }
+  function make(o) { return SKITS[o.scene] ? new Skit(o) : new Friend(o); }
+
+  // one good moment of the scene, for the buttons and for the big picture before the start
+  function still(o) {
+    var s = make(Object.assign({}, o, { sound: null, voices: null })); return s.ready.then(function () { var p = s.plan, t = s.kind ? s.kind.still(p) : s.go + 3.4; if (s.kind) s.t = t; else while (s.t < t) s.step(1 / 30); s.draw(); if (s.hero && s.hero.suit2) { s.hero.puff = -9; s.draw(); } return s.out; });
+  }
+
   // plays on o.canvas in step with the sound clock. Returns { stop, done }, done: true when it ran to the end
   function live(o, ac) {
     var t0 = 0, raf, over, show, S = ac ? Sound(ac, 0, rng(o.seed + 5)) : null, rec = null, done = new Promise(function (r) { over = r; });
-    show = new Friend(Object.assign({}, o, { sound: null }));
+    show = make(Object.assign({}, o, { sound: null }));
     show.ready.then(function () {
       if (show.done) return; var clock = function () { return ac && ac.state === 'running' ? ac.currentTime : performance.now() / 1000; }, src = ac && ac.state === 'running';
       if (o.record) rec = recorder(show.out, ac, S);
@@ -57,8 +76,8 @@
 
   async function render(o, C, base, progress, stopped) {
     if (!w.Mp4Muxer) await script(base + 'mp4-muxer.js');
-    var AC = w.OfflineAudioContext || w.webkitOfflineAudioContext, W = o.image.width, H = o.image.height, len = 0, err = null, show, ac, S, i, n, vf, FPS = o.fps || 30;
-    show = new Friend(Object.assign({}, o, { canvas: null, sound: null })); len = show.length; ac = new AC(2, Math.ceil(len * RATE), RATE);
+    var AC = w.OfflineAudioContext || w.webkitOfflineAudioContext, W, H, len = 0, err = null, show, ac, S, i, n, vf, FPS = o.fps || 30;
+    show = make(Object.assign({}, o, { canvas: null, sound: null })); W = show.out.width; H = show.out.height; len = show.length; ac = new AC(2, Math.ceil(len * RATE), RATE);
     show.sound = S = Sound(ac, 0, rng(o.seed + 5)); await show.ready;
     var M = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset', video: { codec: C.v[1], width: W, height: H, frameRate: FPS }, audio: { codec: C.a[1], sampleRate: RATE, numberOfChannels: 2 } });
     var ve = new VideoEncoder({ output: function (c, m) { M.addVideoChunk(c, m); }, error: function (e) { err = e; } }), ae = new AudioEncoder({ output: function (c, m) { M.addAudioChunk(c, m); }, error: function (e) { err = e; } });
@@ -82,5 +101,5 @@
     Party.prototype.tiles.call({ vw: W, vh: W > 700 ? H + 0.1 : H * 9, floor: W > 700 ? 0.1 : H * 8, day: false }, x, beat + 0.55, 0, false);
   }
 
-  return { Friend: Friend, frame: frame, cut: cutProfile, greeting: greeting, Sound: Sound, rng: rng, pickLang: pickLang, known: known, voices: voices, pack: pack, live: live, codecs: codecs, render: render, mime: mime, script: script, floor: floorOf };
+  return { Friend: Friend, frame: frame, cut: cutProfile, greeting: greeting, Sound: Sound, rng: rng, pickLang: pickLang, known: known, voices: voices, sounds: sounds, make: make, still: still, thumb: thumb, scenes: ['party'].concat(Object.keys(SKITS)), pack: pack, live: live, codecs: codecs, render: render, mime: mime, script: script, floor: floorOf, costume: costume, who: WHO };
 });

@@ -9,7 +9,10 @@ src = src.replace(/root\.LetterFlock/g, 'root.ProfileParty').replace("'%FONT%'",
 src += '\n' + readdirSync(at).filter((f) => /^\d-.*\.js$/.test(f)).sort().map((f) => readFileSync(at + f, 'utf8')).join('\n');
 const out = root + 'docs/profile-party/', table = readFileSync(at + 'voices/table.json', 'utf8');
 src = src.replace("VOICES = '%VOICES%', TABLE = '%TABLE%'", () => 'TABLE = ' + table);
-mkdirSync(out + 'voices', { recursive: true });
+const heard = JSON.parse(readFileSync(at + 'sounds/table.json', 'utf8'));
+src = src.replace("'%VOICE%'", () => JSON.stringify(heard)).replace("'%LINES%'", () => JSON.stringify(JSON.parse(readFileSync(at + 'lines.json', 'utf8'))));
+mkdirSync(out + 'voices', { recursive: true }); mkdirSync(out + 'sounds', { recursive: true });
+for (const f of readdirSync(at + 'sounds').filter((f) => f.endsWith('.mp3'))) writeFileSync(out + 'sounds/' + f.replace('.mp3', '.js'), 'ProfileParty.pack(' + JSON.stringify('/' + f.slice(0, -4)) + ',"' + readFileSync(at + 'sounds/' + f).toString('base64') + '");\n');
 for (const l of Object.keys(JSON.parse(table))) writeFileSync(out + 'voices/' + l + '.js', 'ProfileParty.pack(' + JSON.stringify(l) + ',"' + readFileSync(at + 'voices/' + l + '.mp3').toString('base64') + '");\n');
 writeFileSync(out + 'biscuit.js', 'window.PP_BISCUIT="' + readFileSync(at + 'biscuit.jpg').toString('base64') + '";\n');
 const mux = await minify(readFileSync(at + 'mp4-muxer.js', 'utf8'), { ecma: 2020, format: { ascii_only: true } });

@@ -1,0 +1,408 @@
+{
+ "shop": {
+  "en": [
+   "Only today! The best human in the world!",
+   "Laughs at your jokes!",
+   "Runs on pizza!",
+   "Always late!",
+   "But wait! There's more!",
+   "Sold out! No refunds!"
+  ],
+  "es": [
+   "¡Solo hoy! ¡El mejor ser humano del mundo!",
+   "¡Se ríe de tus chistes!",
+   "¡Funciona con pizza!",
+   "¡Siempre llega tarde!",
+   "¡Espera! ¡Hay más!",
+   "¡Agotado! ¡No hay devoluciones!"
+  ],
+  "pt": [
+   "Só hoje! O melhor ser humano do mundo!",
+   "Ri das suas piadas!",
+   "Funciona com pizza!",
+   "Sempre chega tarde!",
+   "Mas espere! Tem mais!",
+   "Esgotado! Não aceitamos devolução!"
+  ],
+  "fr": [
+   "Aujourd'hui seulement ! Le meilleur être humain du monde !",
+   "Rit à vos blagues !",
+   "Fonctionne à la pizza !",
+   "Toujours en retard !",
+   "Attendez ! Ce n'est pas tout !",
+   "Épuisé ! Ni repris, ni échangé !"
+  ],
+  "de": [
+   "Nur heute! Der beste Mensch der Welt!",
+   "Lacht über deine Witze!",
+   "Läuft mit Pizza!",
+   "Kommt immer zu spät!",
+   "Moment! Das ist noch nicht alles!",
+   "Ausverkauft! Umtausch ausgeschlossen!"
+  ],
+  "ru": [
+   "Только сегодня! Лучший человек в мире!",
+   "Смеётся над твоими шутками!",
+   "Работает на пицце!",
+   "Всегда опаздывает!",
+   "Подождите! Это ещё не всё!",
+   "Всё продано! Возврату не подлежит!"
+  ],
+  "uk": [
+   "Тільки сьогодні! Найкраща людина у світі!",
+   "Сміється з твоїх жартів!",
+   "Працює на піці!",
+   "Завжди запізнюється!",
+   "Зачекайте! Це ще не все!",
+   "Усе продано! Поверненню не підлягає!"
+  ],
+  "zh": [
+   "只限今天！全世界最好的人！",
+   "会笑你的冷笑话！",
+   "靠披萨供电！",
+   "永远迟到！",
+   "等等！还有更多！",
+   "售罄！概不退换！"
+  ],
+  "ja": [
+   "本日限り！世界一の人間！",
+   "ギャグに笑ってくれる！",
+   "ピザで動く！",
+   "いつも遅刻！",
+   "ちょっと待って！まだあります！",
+   "完売！返品はできません！"
+  ],
+  "hi": [
+   "सिर्फ़ आज! दुनिया का सबसे बढ़िया इंसान!",
+   "आपके जोक्स पर हँसता है!",
+   "पिज़्ज़ा से चलता है!",
+   "हमेशा लेट आता है!",
+   "रुकिए! अभी और भी है!",
+   "सब बिक गया! वापसी नहीं होगी!"
+  ],
+  "ar": [
+   "اليوم فقط! أفضل إنسان في العالم!",
+   "يضحك على نكاتك!",
+   "يعمل بالبيتزا!",
+   "يتأخر دائمًا!",
+   "لحظة! هناك المزيد!",
+   "نفدت الكمية! لا يوجد استرجاع!"
+  ]
+ },
+ "wild": {
+  "en": [
+   "Here, in the wild, lives a very rare creature.",
+   "In winter it eats leftovers and sleeps until noon.",
+   "Quiet! It can hear music.",
+   "Nobody knows why it does this.",
+   "Nature is amazing."
+  ],
+  "es": [
+   "Aquí, en plena naturaleza, vive una criatura muy rara.",
+   "En invierno come sobras y duerme hasta el mediodía.",
+   "¡Silencio! Oye música.",
+   "Nadie sabe por qué hace esto.",
+   "La naturaleza es increíble."
+  ],
+  "pt": [
+   "Aqui, na natureza selvagem, vive uma criatura muito rara.",
+   "No inverno, ela come sobras e dorme até o meio-dia.",
+   "Silêncio! Ela ouviu música.",
+   "Ninguém sabe por que ela faz isso.",
+   "A natureza é incrível."
+  ],
+  "fr": [
+   "Ici, en pleine nature, vit une créature très rare.",
+   "En hiver, elle mange les restes et dort jusqu'à midi.",
+   "Chut ! Elle entend de la musique.",
+   "Personne ne sait pourquoi elle fait ça.",
+   "La nature est fantastique."
+  ],
+  "de": [
+   "Hier, in freier Wildbahn, lebt ein sehr seltenes Wesen.",
+   "Im Winter frisst es Reste und schläft bis mittags.",
+   "Leise! Es hört Musik.",
+   "Niemand weiß, warum es das tut.",
+   "Die Natur ist wunderbar."
+  ],
+  "ru": [
+   "Здесь, в дикой природе, живёт очень редкое существо.",
+   "Зимой оно доедает салаты и спит до обеда.",
+   "Тихо! Оно услышало музыку.",
+   "Никто не знает, зачем оно это делает.",
+   "Природа удивительна."
+  ],
+  "uk": [
+   "Тут, у дикій природі, живе дуже рідкісна істота.",
+   "Взимку вона доїдає салати і спить до обіду.",
+   "Тихо! Вона почула музику.",
+   "Ніхто не знає, навіщо вона це робить.",
+   "Природа дивовижна."
+  ],
+  "zh": [
+   "在这片荒野里，生活着一种非常稀有的生物。",
+   "冬天，它吃剩菜，睡到中午。",
+   "安静！它听到音乐了。",
+   "没有人知道它为什么这样做。",
+   "大自然真奇妙。"
+  ],
+  "ja": [
+   "この大自然に、とても珍しい生き物が住んでいます。",
+   "冬は残り物を食べて、昼まで寝ています。",
+   "静かに！音楽が聞こえたようです。",
+   "なぜこうするのか、誰も知りません。",
+   "大自然は、本当に不思議です。"
+  ],
+  "hi": [
+   "यहाँ, जंगल में, एक बहुत ही दुर्लभ जीव रहता है।",
+   "सर्दियों में यह बचा हुआ खाना खाता है और दोपहर तक सोता है।",
+   "चुप! इसने संगीत सुन लिया।",
+   "कोई नहीं जानता कि यह ऐसा क्यों करता है।",
+   "प्रकृति अद्भुत है।"
+  ],
+  "ar": [
+   "هنا، في البرية، يعيش مخلوق نادر جدًا.",
+   "في الشتاء يأكل بقايا الطعام وينام حتى الظهر.",
+   "هدوء! لقد سمع الموسيقى.",
+   "لا أحد يعرف لماذا يفعل ذلك.",
+   "الطبيعة مذهلة."
+  ]
+ },
+ "soap": {
+  "en": [
+   "I have to tell you the truth!",
+   "No! Don't say it!",
+   "The old year is leaving you!",
+   "But the new one is already here!",
+   "Finally! Come to me!"
+  ],
+  "es": [
+   "¡Tengo que decirte la verdad!",
+   "¡No! ¡No lo digas!",
+   "¡El año viejo te deja!",
+   "¡Pero el nuevo ya está aquí!",
+   "¡Por fin! ¡Ven a mí!"
+  ],
+  "pt": [
+   "Preciso te contar a verdade!",
+   "Não! Não diga!",
+   "O ano velho vai te deixar!",
+   "Mas o novo já chegou!",
+   "Finalmente! Vem cá!"
+  ],
+  "fr": [
+   "Je dois te dire la vérité !",
+   "Non ! Ne le dis pas !",
+   "La vieille année te quitte !",
+   "Mais la nouvelle est déjà là !",
+   "Enfin ! Viens dans mes bras !"
+  ],
+  "de": [
+   "Ich muss dir die Wahrheit sagen!",
+   "Nein! Sag es nicht!",
+   "Das alte Jahr verlässt dich!",
+   "Aber das neue ist schon da!",
+   "Endlich! Komm zu mir!"
+  ],
+  "ru": [
+   "Я должен сказать тебе правду!",
+   "Нет! Не говори этого!",
+   "Старый год уходит от тебя!",
+   "Но новый уже здесь!",
+   "Наконец-то! Иди ко мне!"
+  ],
+  "uk": [
+   "Я мушу сказати тобі правду!",
+   "Ні! Не кажи цього!",
+   "Старий рік іде від тебе!",
+   "Але новий уже тут!",
+   "Нарешті! Іди до мене!"
+  ],
+  "zh": [
+   "我必须告诉你真相！",
+   "不！别说出来！",
+   "旧的一年要离开你了！",
+   "可是新的一年已经来了！",
+   "终于来了！快到我怀里来！"
+  ],
+  "ja": [
+   "本当のことを言わせてくれ！",
+   "やめて！言わないで！",
+   "この一年が、君を捨てたんだ！",
+   "でも、新しい年がもう来てる！",
+   "やっと！こっちにおいで！"
+  ],
+  "hi": [
+   "मुझे तुम्हें सच बताना होगा!",
+   "नहीं! मत कहो!",
+   "पुराना साल तुम्हें छोड़कर जा रहा है!",
+   "लेकिन नया साल आ चुका है!",
+   "आख़िरकार! मेरे पास आओ!"
+  ],
+  "ar": [
+   "يجب أن أخبرك بالحقيقة!",
+   "لا! لا تقل ذلك!",
+   "السنة القديمة تتركك!",
+   "لكن السنة الجديدة وصلت!",
+   "أخيرًا! تعالي إليّ!"
+  ]
+ },
+ "band": {
+  "en": [
+   "Baby, it's a brand new year",
+   "You're the mayo in my salad",
+   "Promise you won't disappear",
+   "Till I finish this sad ballad"
+  ],
+  "es": [
+   "Bebé, ya es Año Nuevo",
+   "Eres la mayo en mi ensalada",
+   "Por ti canto, por ti muero",
+   "Y no me importa nada"
+  ],
+  "pt": [
+   "Baby, hoje é Ano Novo",
+   "És a maionese da salada",
+   "Canto alto pro meu povo",
+   "E não me importo com mais nada"
+  ],
+  "fr": [
+   "Bébé, c'est la nouvelle année",
+   "T'es la mayo dans ma salade",
+   "Toute la nuit j'ai répété",
+   "Pour te chanter cette ballade"
+  ],
+  "de": [
+   "Baby, heut ist Neujahrsnacht",
+   "Du bist die Mayo im Salat",
+   "Hab kein Auge zugemacht",
+   "Weil mein Herz nur dich noch hat"
+  ],
+  "ru": [
+   "Детка, это Новый год",
+   "Ты майонез в моём салате",
+   "Сердце у меня поёт",
+   "Я стою в одном халате"
+  ],
+  "uk": [
+   "Крихітко, це Новий рік",
+   "Ти майонез в моїм салаті",
+   "Я чекаю цілий вік",
+   "І співаю у халаті"
+  ],
+  "zh": [
+   "宝贝，新年到啦",
+   "你是我沙拉里的酱",
+   "请你不要离开我呀",
+   "听我为你深情地唱"
+  ],
+  "ja": [
+   "ベイビー 新しい年だよ",
+   "君はサラダのマヨネーズ",
+   "ずっとそばにいておくれよ",
+   "これが僕のラブソング"
+  ],
+  "hi": [
+   "बेबी, नया साल आया",
+   "तुम समोसे की चटनी हो",
+   "दिल ने तुमको ही बुलाया",
+   "मेरी पूरी कहानी हो"
+  ],
+  "ar": [
+   "يا حبيبي، عام جديد",
+   "أنت الحمص في صحني",
+   "قلبي من حبك سعيد",
+   "فتعال الآن وغنّي"
+  ]
+ },
+ "word": {
+  "en": [
+   "ONLY TODAY",
+   "GIFT",
+   "SOLD OUT",
+   "Priceless",
+   "Season",
+   "To be continued…"
+  ],
+  "es": [
+   "SOLO HOY",
+   "REGALO",
+   "AGOTADO",
+   "No tiene precio",
+   "Temporada",
+   "Continuará…"
+  ],
+  "pt": [
+   "SÓ HOJE",
+   "BRINDE",
+   "ESGOTADO",
+   "Não tem preço",
+   "Temporada",
+   "Continua…"
+  ],
+  "fr": [
+   "AUJOURD'HUI",
+   "CADEAU",
+   "ÉPUISÉ",
+   "Inestimable",
+   "Saison",
+   "À suivre…"
+  ],
+  "de": [
+   "NUR HEUTE",
+   "GRATIS",
+   "AUSVERKAUFT",
+   "Unbezahlbar",
+   "Staffel",
+   "Fortsetzung folgt…"
+  ],
+  "ru": [
+   "ТОЛЬКО СЕГОДНЯ",
+   "ПОДАРОК",
+   "ПРОДАНО",
+   "Бесценно",
+   "Сезон",
+   "Продолжение следует…"
+  ],
+  "uk": [
+   "ТІЛЬКИ СЬОГОДНІ",
+   "ПОДАРУНОК",
+   "ПРОДАНО",
+   "Безцінно",
+   "Сезон",
+   "Далі буде…"
+  ],
+  "zh": [
+   "只限今天",
+   "赠品",
+   "售罄",
+   "无价",
+   "新一季",
+   "未完待续…"
+  ],
+  "ja": [
+   "本日限り",
+   "おまけ",
+   "完売",
+   "プライスレス",
+   "シーズン",
+   "つづく…"
+  ],
+  "hi": [
+   "सिर्फ़ आज",
+   "फ़्री",
+   "बिक गया",
+   "अनमोल",
+   "सीज़न",
+   "जारी रहेगा…"
+  ],
+  "ar": [
+   "اليوم فقط",
+   "هدية",
+   "نفدت الكمية",
+   "لا يُقدّر بثمن",
+   "الموسم",
+   "يتبع…"
+  ]
+ }
+}
