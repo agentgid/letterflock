@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LetterFlock: your page's own letters say Happy New Year</title>
+<meta name="description" content="Every letter on the screen takes off like a starling, the flock spells your message, and every letter lands back where it was. One script tag, no dependencies, MIT.">
+<meta property="og:title" content="LetterFlock: your page's own letters say Happy New Year">
+<meta property="og:description" content="One script tag. The letters of your page take off like a flock of starlings, spell your message and fly back home.">
+<meta property="og:image" content="https://agentgid.github.io/letterflock/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0f1a">
+<style>
+  :root {
+    --bg: #0b0f1a; --panel: #121829; --panel-2: #182036; --line: #263049;
+    --ink: #e9edf5; --ink-2: #b7c0d1; --muted: #7f8aa0;
+    --gold: #f5c04a; --blue: #7cb1ff; --red: #ff7a7a; --green: #6fdc9b; --violet: #b99bff;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color-scheme: dark; }
+  body { margin: 0; font: 17px/1.6 var(--sans); color: var(--ink-2); background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,177,255,.12), transparent 60%),
+    radial-gradient(900px 500px at 0% 10%, rgba(245,192,74,.08), transparent 60%), var(--bg); }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .logo { font: 700 20px/1 var(--sans); color: var(--ink); letter-spacing: -.01em; }
+  .logo span { color: var(--gold); }
+  nav { display: flex; gap: 22px; font-size: 15px; }
+  nav a { color: var(--ink-2); }
+
+  .hero { padding: 70px 0 40px; }
+  .kicker { font: 600 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0 0 22px; }
+  h1 { font: 400 clamp(44px, 7vw, 84px)/1.02 var(--serif); color: var(--ink); letter-spacing: -.02em; margin: 0 0 26px; }
+  h1 em { font-style: italic; color: var(--gold); }
+  .lead { font-size: 20px; max-width: 720px; margin: 0 0 34px; }
+  .lead b { color: var(--ink); font-weight: 600; }
+
+  .try { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .try input[type=text] { flex: 1 1 320px; min-width: 0; font: 600 18px/1 var(--mono); color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px; outline: none; letter-spacing: .04em; }
+  .try input[type=text]:focus { border-color: var(--blue); }
+  .btn { font: 700 18px/1 var(--sans); color: #1b1300; background: var(--gold); border: 0; border-radius: 14px; padding: 18px 26px; cursor: pointer;
+    box-shadow: 0 8px 30px rgba(245,192,74,.25); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); user-select: none; }
+  .hint { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+  .hint code { color: var(--ink-2); }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font: 400 40px/1.1 var(--serif); color: var(--ink); margin: 0 0 14px; letter-spacing: -.01em; }
+  h2 em { color: var(--blue); }
+  h3 { font: 600 17px/1.3 var(--sans); color: var(--ink); margin: 26px 0 10px; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--muted); font-size: 14px; }
+
+  .bm-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 22px 0 10px; }
+  .bm { display: inline-flex; align-items: center; gap: 10px; font: 700 18px/1 var(--sans); color: var(--ink); background: var(--panel-2);
+    border: 1px dashed var(--gold); border-radius: 12px; padding: 16px 22px; cursor: grab; }
+  .bm:hover { text-decoration: none; border-style: solid; }
+  .bm b { color: var(--gold); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+  .chip { font: 600 14px/1 var(--sans); color: var(--ink-2); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; cursor: pointer; }
+  .chip[aria-pressed=true] { color: #06130b; background: var(--green); border-color: var(--green); }
+  .code { position: relative; background: #0d1322; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; overflow: auto; }
+  .code pre { margin: 0; font: 14.5px/1.65 var(--mono); color: var(--ink); white-space: pre; }
+  .code .copy { position: absolute; right: 10px; top: 10px; font: 600 13px/1 var(--sans); color: var(--ink-2); background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .t { color: #7ee787; } .a { color: var(--blue); } .s { color: #a5d6ff; } .k { color: #ff9bce; } .c { color: var(--muted); } .n { color: var(--gold); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink); font-weight: 600; }
+  td code, p code, li code { font: 14px/1 var(--mono); color: var(--violet); }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px 58px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 18px; top: 16px; font: 700 20px/1 var(--serif); color: var(--gold); }
+  .steps b { color: var(--ink); }
+
+  video { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #000; display: block; }
+  footer { padding: 40px 0 60px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px 26px; }
+  footer b { color: var(--ink-2); }
+  @media (max-width: 640px) { .hero { padding-top: 36px; } h2 { font-size: 32px; } .lead { font-size: 18px; } nav { gap: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Letter<span>Flock</span></div>
+    <nav>
+      <a href="#embed">Add to your site</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/agentgid/letterflock">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <p class="kicker">Open source · one script tag · MIT</p>
+    <h1>Let your page's own letters<br><em>say Happy New Year.</em></h1>
+    <p class="lead">Every letter on the screen takes off like a starling. The flock writes your message <b>in the page's own fonts and colours</b>, then every letter lands back exactly where it was. No dependencies, nothing in your markup changes.</p>
+    <div class="try">
+      <input type="text" id="msg" value="HAPPY NEW YEAR|2027" aria-label="Your message" spellcheck="false" maxlength="60">
+      <button class="btn" id="fly" type="button">✦ Fly</button>
+      <label class="toggle"><input type="checkbox" id="snd" checked> sound</label>
+    </div>
+    <p class="hint">Use <code>|</code> for a new line. Press <code>Esc</code> or click anywhere to land them early.</p>
+  </div>
+
+  <section id="bookmarklet">
+    <h2>Try it on <em>any</em> website</h2>
+    <p>Drag the button to your bookmarks bar, open any site, click the bookmark. It flies your message from the box above.</p>
+    <div class="bm-row">
+      <a class="bm" id="bm" href="#" title="Drag me to your bookmarks bar"><b>✦</b> LetterFlock</a>
+      <span class="muted">Runs only in your tab and sends nothing anywhere. Some sites block bookmarklets.</span>
+    </div>
+  </section>
+
+  <section id="embed">
+    <h2>Put it on your site</h2>
+    <p>Pick when it should happen. You can combine triggers: <code>data-when="midnight konami"</code>.</p>
+    <div class="chips" role="group" aria-label="Trigger">
+      <button class="chip" data-w="midnight" aria-pressed="true">At midnight on Jan 1</button>
+      <button class="chip" data-w="load" aria-pressed="false">Once on page load</button>
+      <button class="chip" data-w="click" aria-pressed="false">On a button click</button>
+      <button class="chip" data-w="konami" aria-pressed="false">Konami code</button>
+      <button class="chip" data-w="word" aria-pressed="false">Secret word</button>
+    </div>
+    <div class="code"><button class="copy" data-copy="snippet">Copy</button><pre id="snippet"></pre></div>
+    <p class="muted" id="snippet-note" style="margin-top:12px"></p>
+
+    <h3>Script tag options</h3>
+    <table>
+      <tr><th>Attribute</th><th>What it does</th></tr>
+      <tr><td><code>data-when</code></td><td><code>midnight</code>, <code>load</code>, <code>click</code>, <code>konami</code>, <code>word:yourword</code>. Space-separated for several.</td></tr>
+      <tr><td><code>data-text</code></td><td>Your message. <code>|</code> starts a new line. Default: HAPPY NEW YEAR and the year.</td></tr>
+      <tr><td><code>data-delay</code></td><td>For <code>load</code>: milliseconds to wait first. Default 1200.</td></tr>
+      <tr><td><code>data-hold</code></td><td>Seconds the message stays. Default 2.2.</td></tr>
+      <tr><td><code>data-veil</code></td><td>How much the page fades behind the message, 0 to 0.95. Default 0.78.</td></tr>
+      <tr><td><code>data-sound</code></td><td><code>off</code> to mute the click, Konami and word triggers. Load and midnight are always silent.</td></tr>
+      <tr><td><code>data-until</code></td><td>A date like <code>2027-01-15</code>: after it the script does nothing, so you can forget it on the page.</td></tr>
+      <tr><td><code>data-credit</code></td><td><code>off</code> hides the small LetterFlock link shown in the corner while the message is up.</td></tr>
+    </table>
+
+    <h3>From JavaScript</h3>
+    <div class="code"><button class="copy" data-copy="js">Copy</button><pre id="js"><span class="c">// npm install github:agentgid/letterflock</span>
+<span class="k">import</span> LetterFlock <span class="k">from</span> <span class="s">'letterflock'</span>;
+
+LetterFlock.<span class="a">play</span>({
+  text: <span class="s">'SHIP IT|2027'</span>,   <span class="c">// | = new line</span>
+  sound: <span class="n">true</span>,             <span class="c">// call it from a click so the browser allows audio</span>
+  hold: <span class="n">2.5</span>,
+}).<span class="a">then</span>(() =&gt; console.<span class="a">log</span>(<span class="s">'every letter is home'</span>));</pre></div>
+
+    <h3>React</h3>
+    <div class="code"><button class="copy" data-copy="react">Copy</button><pre id="react"><span class="k">import</span> { useEffect } <span class="k">from</span> <span class="s">'react'</span>;
+<span class="k">import</span> LetterFlock <span class="k">from</span> <span class="s">'letterflock'</span>;
+
+<span class="k">export function</span> <span class="a">NewYearEgg</span>() {
+  useEffect(() =&gt; {
+    <span class="k">const</span> next = <span class="k">new</span> Date(<span class="k">new</span> Date().getFullYear() + <span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>);
+    <span class="k">const</span> ms = next - Date.now();
+    <span class="k">if</span> (ms &gt; <span class="n">7</span> * <span class="n">864e5</span>) <span class="k">return</span>;          <span class="c">// only in the last week of the year</span>
+    <span class="k">const</span> id = setTimeout(() =&gt; LetterFlock.<span class="a">play</span>(), ms);
+    <span class="k">return</span> () =&gt; clearTimeout(id);
+  }, []);
+  <span class="k">return null</span>;
+}</pre></div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p>No screenshots and no DOM surgery. The page you see is the page you had.</p>
+    <ol class="steps">
+      <li><b>Find every visible glyph.</b> A tree walk over text nodes (open shadow roots too) and one <code>Range</code> per character give each letter's exact box, font and colour.</li>
+      <li><b>Hide the originals without touching them.</b> The <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a> paints the chosen ranges transparent. No spans, no class changes, nothing for your framework to notice.</li>
+      <li><b>Draw them on one canvas.</b> Each letter is a sprite rendered in its own font, at its sub-pixel position, so take-off and landing are seamless.</li>
+      <li><b>Fly like starlings.</b> A drifting attractor and a curl-noise field turn a few thousand letters into one murmuration that stretches, splits and folds.</li>
+      <li><b>Spell the message with what's there.</b> The flock picks letters that exist on your page, keeps their typefaces and colours, and grows them into your words.</li>
+      <li><b>Land on the exact pixel.</b> Each letter flies home and its highlight is removed as it lands. When the last one is back, everything LetterFlock added is gone.</li>
+    </ol>
+    <p class="muted" style="margin-top:18px">Respects <code>prefers-reduced-motion</code>: those visitors get a calm fade-in of the message instead of the flight. Browsers without the Highlight API get the same calm version.</p>
+  </section>
+
+  <section id="demo">
+    <h2>On real pages</h2>
+    <p>We injected the script into a few public pages on our own machine to see how it looks with real typography.</p>
+    <video src="media/letterflock-sites.mp4" poster="media/letterflock-sites.jpg" controls muted playsinline preload="none"></video>
+    <p class="muted" style="margin-top:10px">Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia, MDN or React.</p>
+  </section>
+
+  <footer>
+    <span><b>LetterFlock</b> v<span id="ver">1.0.0</span> · MIT</span>
+    <a href="https://github.com/agentgid/letterflock">Source on GitHub</a>
+    <span>Made by <a href="https://agentgid.com">AgentGid</a></span>
+  </footer>
+</div>
+
+<script src="letterflock.min.js"></script>
+<script>
+(function () {
+  var CDN = 'https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js';
+  var SRI = 'sha384-8DubjiMiWOg56yWIFOIKxdC4BaN8kvil7CXO0bJpwkq45F5SF/qhw8eXFWyrzuwk';
+  var $ = function (s) { return document.querySelector(s); };
+  var msg = $('#msg'), fly = $('#fly'), snd = $('#snd');
+  $('#ver').textContent = LetterFlock.version;
+  msg.value = LetterFlock.defaultText();
+
+  function text() { return (msg.value || '').trim() || LetterFlock.defaultText(); }
+  fly.addEventListener('click', function () {
+    var r = fly.getBoundingClientRect();
+    LetterFlock.play({ text: text(), sound: snd.checked, origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 } });
+  });
+  msg.addEventListener('keydown', function (e) { if (e.key === 'Enter') fly.click(); });
+
+  // bookmarklet: the whole library inline, so it works without loading anything from outside
+  var libCode = null;
+  function updateBookmarklet() {
+    var t = JSON.stringify(text());
+    var body = libCode
+      ? '(function(){if(!window.LetterFlock){' + libCode + '}LetterFlock.play({text:' + t + ',sound:true});})();'
+      : '(function(){if(window.LetterFlock)return LetterFlock.play({text:' + t + ',sound:true});var s=document.createElement("script");s.src="' + CDN + '";s.onload=function(){LetterFlock.play({text:' + t + ',sound:true})};document.head.appendChild(s);})();';
+    $('#bm').setAttribute('href', 'javascript:' + encodeURIComponent(body));
+  }
+  $('#bm').addEventListener('click', function (e) { e.preventDefault(); fly.click(); });
+  msg.addEventListener('input', function () { updateBookmarklet(); renderSnippet(); });
+  fetch('letterflock.min.js').then(function (r) { return r.ok ? r.text() : null; }).then(function (c) {
+    if (c) libCode = c.replace(/^\/\*![\s\S]*?\*\/\s*/, '');
+    updateBookmarklet();
+  }).catch(updateBookmarklet);
+  updateBookmarklet();
+
+  // snippet generator
+  var when = 'midnight';
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function attr(n, v) { return ' <span class="a">' + n + '</span>=<span class="s">"' + esc(v) + '"</span>'; }
+  function renderSnippet() {
+    var t = text(), isDefault = t === LetterFlock.defaultText(), html = '', note = '';
+    var tag = '<span class="t">&lt;script</span>' + attr('src', CDN) + (SRI ? attr('integrity', SRI) + attr('crossorigin', 'anonymous') : '') + ' <span class="a">defer</span>';
+    if (when === 'midnight') {
+      html = tag + attr('data-when', 'midnight') + attr('data-until', (new Date().getFullYear() + 1) + '-01-10') + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = 'Plays at 00:00 on January 1 for visitors who have the page open, and once more for anyone who opens it on January 1 or 2. Silent, since nobody clicked.';
+    } else if (when === 'load') {
+      html = tag + attr('data-when', 'load') + (isDefault ? '' : attr('data-text', t)) + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = 'Plays once per visitor per day, 1.2 s after the page loads. Silent.';
+    } else if (when === 'click') {
+      html = tag + attr('data-when', 'click') + '<span class="t">&gt;&lt;/script&gt;</span>\n\n<span class="t">&lt;button</span>' + attr('data-letterflock', t) + '<span class="t">&gt;</span>🎆 Celebrate<span class="t">&lt;/button&gt;</span>';
+      note = 'Any element with data-letterflock starts it; the flock lifts off from the click. Each element can carry its own message.';
+    } else if (when === 'konami') {
+      html = tag + attr('data-when', 'konami') + (isDefault ? '' : attr('data-text', t)) + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = '↑ ↑ ↓ ↓ ← → ← → B A anywhere on the page.';
+    } else {
+      html = tag + attr('data-when', 'word:2027') + (isDefault ? '' : attr('data-text', t)) + '<span class="t">&gt;&lt;/script&gt;</span>';
+      note = 'Typing 2027 anywhere on the page (outside form fields) starts it. Use any word you like.';
+    }
+    $('#snippet').innerHTML = html;
+    $('#snippet-note').textContent = note;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
+    c.addEventListener('click', function () {
+      when = c.getAttribute('data-w');
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (o) { o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
+      renderSnippet();
+    });
+  });
+  renderSnippet();
+
+  // copy buttons
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (b) {
+    b.addEventListener('click', function () {
+      var t = document.getElementById(b.getAttribute('data-copy')).textContent;
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); });
+      else { fallback(t); done(); }
+    });
+  });
+  function fallback(t) {
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove();
+  }
+})();
+</script>
+</body>
+</html>
