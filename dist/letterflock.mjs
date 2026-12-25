@@ -122,6 +122,8 @@ const factory = function (w) {
       for (var p = el; p && p !== d.documentElement; p = p.parentElement || (p.getRootNode && p.getRootNode().host) || null) {
         if (SKIP_TAGS[p.tagName] || p.isContentEditable || (p.hasAttribute && p.hasAttribute('data-letterflock-ignore'))) { ok = false; break; }
       }
+      // closed <details>, content-visibility and see-through ancestors
+      if (ok && el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) ok = false;
       if (ok && (cs.visibility !== 'visible' || parseFloat(cs.opacity) === 0 || cs.writingMode !== 'horizontal-tb')) ok = false;
       var color = parseColor(cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? cs.webkitTextFillColor : cs.color);
       if (!color || color.a < 0.35) ok = false;

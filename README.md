@@ -16,7 +16,7 @@ One script tag · no dependencies · two shows · 11 languages · 51 KB gzipped 
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-gx2Gq/y2Xcw7JC5q0T2XVV64P/Y2OQZRLDHnFNW6fmrmStCy2/m0j8kLGE9nlMcq" crossorigin="anonymous"
+        integrity="sha384-czTbfzLHA9FhgDv0aPOQ9FkRnDNmM+9IYH+ibL7pJkp9/zwXjSeh1AIXpZQhnjC2" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
@@ -26,7 +26,7 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-gx2Gq/y2Xcw7JC5q0T2XVV64P/Y2OQZRLDHnFNW6fmrmStCy2/m0j8kLGE9nlMcq" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-czTbfzLHA9FhgDv0aPOQ9FkRnDNmM+9IYH+ibL7pJkp9/zwXjSeh1AIXpZQhnjC2" crossorigin="anonymous" defer data-when="click"></script>
 
 <button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```
@@ -39,7 +39,7 @@ There is a second show. While nobody is looking, the letters open their eyes, gr
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-gx2Gq/y2Xcw7JC5q0T2XVV64P/Y2OQZRLDHnFNW6fmrmStCy2/m0j8kLGE9nlMcq" crossorigin="anonymous"
+        integrity="sha384-czTbfzLHA9FhgDv0aPOQ9FkRnDNmM+9IYH+ibL7pJkp9/zwXjSeh1AIXpZQhnjC2" crossorigin="anonymous"
         defer data-show="party" data-when="idle" data-idle="20"></script>
 ```
 
@@ -68,7 +68,7 @@ Hosting the script yourself? Copy `dist/fonts/` next to it, or point `data-fonts
 
 We injected the script into a few public pages on our own machine. Every letter you see is the page's own text in its own font, down to the band that turns around the message: you can read the page in it.
 
-<img src="media/sites.webp" width="800" alt="LetterFlock on Hacker News, Wikipedia, MDN and react.dev">
+<img src="media/sites.webp" width="800" alt="LetterFlock on Hacker News, Wikipedia and MDN">
 
 <sub>Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia, MDN or React.</sub>
 
