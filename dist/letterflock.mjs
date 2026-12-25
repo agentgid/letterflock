@@ -143,7 +143,7 @@ const factory = function (w) {
 
     // the visible box of an element: ancestors with overflow or clip cut it (screen-reader-only text, ellipsis)
     var clipCache = new Map();
-    function parentOf(e) { return e.parentElement || (e.getRootNode && e.getRootNode().host) || null; }
+    function parentOf(e) { return e.assignedSlot || e.parentElement || (e.getRootNode && e.getRootNode().host) || null; }   // the parent on the screen: a slot can sit in a clipped box
     function clipOf(el) {
       if (!el || el === d.documentElement || el === d.body) return null;
       if (clipCache.has(el)) return clipCache.get(el);
@@ -173,7 +173,7 @@ const factory = function (w) {
       if (nr.width === 0 && nr.height === 0) continue;
       var inView = !(nr.bottom < 0 || nr.top > vh || nr.right < 0 || nr.left > vw);
       if (!inView) continue;
-      var clip = clipOf(el);
+      var clip = clipOf(node.assignedSlot || el);
       if (clip && (clip.r - clip.l < 2 || clip.b - clip.t < 2)) continue;
       var prevSpace = true;
       for (var i = 0; i < text.length; i++) {

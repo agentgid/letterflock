@@ -16,7 +16,7 @@ One script tag · no dependencies · two shows · 11 languages · 51 KB gzipped 
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-czTbfzLHA9FhgDv0aPOQ9FkRnDNmM+9IYH+ibL7pJkp9/zwXjSeh1AIXpZQhnjC2" crossorigin="anonymous"
+        integrity="sha384-V115YwzCzdEbRzxyLw8W6x3oq6SK/6ED+8prU38/4cVTs21clF7/7Bsg0EvfdHW0" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
@@ -26,7 +26,7 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-czTbfzLHA9FhgDv0aPOQ9FkRnDNmM+9IYH+ibL7pJkp9/zwXjSeh1AIXpZQhnjC2" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-V115YwzCzdEbRzxyLw8W6x3oq6SK/6ED+8prU38/4cVTs21clF7/7Bsg0EvfdHW0" crossorigin="anonymous" defer data-when="click"></script>
 
 <button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```
@@ -39,7 +39,7 @@ There is a second show. While nobody is looking, the letters open their eyes, gr
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-czTbfzLHA9FhgDv0aPOQ9FkRnDNmM+9IYH+ibL7pJkp9/zwXjSeh1AIXpZQhnjC2" crossorigin="anonymous"
+        integrity="sha384-V115YwzCzdEbRzxyLw8W6x3oq6SK/6ED+8prU38/4cVTs21clF7/7Bsg0EvfdHW0" crossorigin="anonymous"
         defer data-show="party" data-when="idle" data-idle="20"></script>
 ```
 
@@ -183,7 +183,7 @@ node scripts/record.mjs https://example.com example.mp4 --text "Happy New Year|2
 
 1. **Find every visible glyph.** A tree walk over text nodes, open shadow roots included, and one `Range` per character give each letter's box, font and colour.
 2. **Hide the originals without touching them.** The [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API) paints those ranges transparent. No wrapping spans, no class changes, nothing for your framework to notice.
-3. **Draw them again, exactly there.** Every look of every letter goes into one texture in its own font, at its own sub-pixel position. The first frame on the canvas matches the page pixel for pixel, so nobody sees the switch.
+3. **Draw them again, exactly there.** Every look of every letter goes into one texture in its own font, at its own sub-pixel position. The first frame on the canvas matches the page, so nobody sees the switch.
 4. **Fly on the graphics card.** Position, wing beat and lighting of every letter are a function of time in the vertex shader, so the page's main thread has almost nothing to do. The flock is a few soft sheets folding in 3D: where they fold, letters pile up, and that is what makes a murmuration look like one.
 5. **Turn ink into metal.** Letters reflect a small procedural sky: grey text turns gold, links keep their colour. They also draw into a second, half-size light buffer that fades slowly and is blurred four times. That gives the trails and the glow.
 6. **Write the message.** An exact distance transform of the lettering tells where the strokes are and which way they run. Letters are packed along them like sequins, on top of a bevelled gold edge drawn from the same distance field.
@@ -197,6 +197,7 @@ node scripts/record.mjs https://example.com example.mp4 --text "Happy New Year|2
 - If a graphics card can't keep up, the show draws fewer pixels in mid-air and goes back to full resolution for the landing.
 - The party is drawn on a plain 2D canvas and needs no WebGL. On a dark page the lights and the outlines switch sides.
 - Scrolling is paused during the show. `Esc`, a click or tap, resizing the window or switching tabs lands everything at once.
+- Special glyph shapes (`font-feature-settings`, ligatures, underlines) are drawn plain while a letter is away from its place. The original comes back with the landing.
 - Text in inputs, textareas, `contenteditable`, SVG, canvas, iframes and anything inside `data-letterflock-ignore` stays where it is.
 - The CSS Custom Highlight API is marked Baseline 2025 (newly available) on MDN.
 

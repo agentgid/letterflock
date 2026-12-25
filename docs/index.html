@@ -213,7 +213,7 @@ LetterFlock.<span class="a">play</span>({
     <ol class="steps">
       <li data-i="s1"><b>Find every visible glyph.</b> A tree walk over text nodes (open shadow roots too) and one <code>Range</code> per character give each letter's exact box, font and colour.</li>
       <li data-i="s2"><b>Hide the originals without touching them.</b> The <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a> paints those ranges transparent. No spans, no class changes, nothing for your framework to notice.</li>
-      <li data-i="s3"><b>Draw them again, exactly there.</b> The first frame on the canvas matches the page pixel for pixel, so nobody sees the switch.</li>
+      <li data-i="s3"><b>Draw them again, exactly there.</b> The first frame on the canvas matches the page, so nobody sees the switch.</li>
       <li data-i="s4"><b>Fly on the graphics card.</b> Every letter's path, wing beat and light are computed in the vertex shader. The flock is a few soft sheets folding in 3D, and where they fold, letters pile up.</li>
       <li data-i="s5"><b>Write in gold.</b> A distance field of the lettering tells where the strokes run. Letters are packed along them like sequins and reflect a small procedural sky.</li>
       <li data-i="s6"><b>Fireworks, dawn, home.</b> Each character bursts in its own colour, the night leaves the way it came, and everything LetterFlock added is gone.</li>
@@ -242,7 +242,7 @@ LetterFlock.<span class="a">play</span>({
 <script>
 (function () {
   var CDN = 'https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js';
-  var SRI = 'sha384-czTbfzLHA9FhgDv0aPOQ9FkRnDNmM+9IYH+ibL7pJkp9/zwXjSeh1AIXpZQhnjC2';
+  var SRI = 'sha384-V115YwzCzdEbRzxyLw8W6x3oq6SK/6ED+8prU38/4cVTs21clF7/7Bsg0EvfdHW0';
   var $ = function (s) { return document.querySelector(s); };
   var msg = $('#msg'), fly = $('#fly'), snd = $('#snd');
   $('#ver').textContent = LetterFlock.version;
