@@ -185,7 +185,10 @@
   };
 
   Friend.prototype.lights = function (bt, on, dim) { Party.prototype.lights.call(this, bt, on, dim); this.glow = on * dim; };
-  Friend.prototype.bubble = function (x, s, X, Y, t, left) { var k = this.k; this.k = this.vw > this.vh ? 1.15 : 1.45; Party.prototype.bubble.call(this, x, s, X, Y - (this.late && this.late.photo ? 26 : 0), t, left); this.k = k; };
+  Friend.prototype.bubble = function (x, s, X, Y, t, left) {              // the camera is close while they talk: keep the bubble well inside
+    var k = this.k, w = this.vw, e = w * 0.05; this.k = w > this.vh ? 1.15 : 1.45; this.vw = w - 2 * e; x.save(); x.translate(e, 0);
+    Party.prototype.bubble.call(this, x, s, X - e, Y - (this.late && this.late.photo ? 26 : 0), t, left); x.restore(); this.k = k; this.vw = w;
+  };
   Friend.prototype.state = function (G, t, tp, bt, q, rt) {
     var S = Party.prototype.state.call(this, G, t, tp, bt, q, rt);
     if (G === this.hero && t > rt) {                                     // the hat stays
