@@ -16,7 +16,7 @@ One script tag · no dependencies · two shows · 11 languages · 51 KB gzipped 
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-V115YwzCzdEbRzxyLw8W6x3oq6SK/6ED+8prU38/4cVTs21clF7/7Bsg0EvfdHW0" crossorigin="anonymous"
+        integrity="sha384-ppfS4WgZYc6qFXVxcDF1uBhqAgkfnTzU8j8SelpXnwe6Pqrow6QgBdqwRHyVf57N" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
@@ -26,7 +26,7 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-V115YwzCzdEbRzxyLw8W6x3oq6SK/6ED+8prU38/4cVTs21clF7/7Bsg0EvfdHW0" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-ppfS4WgZYc6qFXVxcDF1uBhqAgkfnTzU8j8SelpXnwe6Pqrow6QgBdqwRHyVf57N" crossorigin="anonymous" defer data-when="click"></script>
 
 <button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```
@@ -39,11 +39,24 @@ There is a second show. While nobody is looking, the letters open their eyes, gr
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-V115YwzCzdEbRzxyLw8W6x3oq6SK/6ED+8prU38/4cVTs21clF7/7Bsg0EvfdHW0" crossorigin="anonymous"
+        integrity="sha384-ppfS4WgZYc6qFXVxcDF1uBhqAgkfnTzU8j8SelpXnwe6Pqrow6QgBdqwRHyVf57N" crossorigin="anonymous"
         defer data-show="party" data-when="idle" data-idle="20"></script>
 ```
 
 This one starts by itself when nobody has touched the page for 20 seconds. `LetterFlock.play({ show: 'party' })` starts it from your code: it waits until the mouse is still.
+
+## Profile Party: the same guests, in a friend's profile
+
+Not everybody has a website, but everybody has a friend. [**Profile Party**](https://agentgid.github.io/letterflock/profile-party/) takes a screenshot of a profile page, and the photos, the avatar and the letters in it throw a New Year party for its owner: a banner with their name, a conga line, cartoon voices in 11 languages, a gold card at the end. You save a 21-second video and send it.
+
+[<img src="docs/media/profile-party-demo.jpg" width="320" alt="A corgi's profile page: the avatar and the photos have legs and party hats and dance under a banner that says Happy New Year, Biscuit!">](https://agentgid.github.io/letterflock/profile-party/)
+
+- **The screenshot stays on your device.** The page finds the letters, the avatar and the photo grid in the browser and makes the video there. There is no server, no login, and nothing is loaded from the social network.
+- The people in the photos are never redrawn. Hats, eyes and legs are put around the pictures.
+- Saves an MP4 where the browser has WebCodecs. Other browsers record the show while it plays.
+- The source is in [`apps/profile-party`](apps/profile-party), built with `node apps/profile-party/build.mjs`.
+
+<sub>Biscuit the corgi and his photos are made up. Not affiliated with Instagram. Send it to people who will laugh.</sub>
 
 ## 11 languages
 
@@ -52,7 +65,7 @@ This one starts by itself when nobody has touched the page for 20 seconds. `Lett
 | | | | |
 |---|---|---|---|
 | English | Happy New Year | Deutsch | Frohes neues Jahr |
-| 中文 | 新年快乐 | 日本語 | あけましておめでとう |
+| 中文 | 新年快乐 | 日本語 | あけましておめでとう (よいお年を before January 1) |
 | Español | Feliz Año Nuevo | Русский | С Новым годом |
 | हिन्दी | नया साल मुबारक | Українська | З Новим роком |
 | العربية | كل عام وأنتم بخير | Português | Feliz Ano Novo |
@@ -212,5 +225,7 @@ npm test        # needs Playwright: npm i -D playwright
 ## License
 
 The code is MIT. The lettering fonts are renamed subsets under the [SIL Open Font License 1.1](fonts/OFL.txt): Playfair Display (Latin, Cyrillic), Ma Shan Zheng (Chinese), Shippori Mincho B1 (Japanese), Rakkas (Arabic) and Rozha One (Devanagari). [`fonts/subset.py`](fonts/subset.py) shows how they were made. The party band plays Jingle Bells by J. L. Pierpont (1857).
+
+Profile Party writes its MP4 files with [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) by Vanilagy ([MIT](apps/profile-party/mp4-muxer.LICENSE)). Its voices were made with ElevenLabs, the demo photos with an image model.
 
 Made by [AgentGid](https://agentgid.com).

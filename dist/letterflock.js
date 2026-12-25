@@ -63,7 +63,9 @@
   function defaultText(now, lang) {
     now = now || new Date();
     var y = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
-    return HELLO[pickLang(lang)] + '|' + y;
+    lang = pickLang(lang);
+    // in Japan the well-known greeting is for January; until then people wish each other a good end of the year
+    return (lang === 'ja' && now.getMonth() === 11 ? '\u3088\u3044\u304a\u5e74\u3092' : HELLO[lang]) + '|' + y;
   }
 
   /* ------------------------------------------------------------------ page reading */
@@ -888,6 +890,7 @@ void main(){
     }
     function tone(T, f, peak, a, dec, out, type) { var o = ac.createOscillator(), g = env(T, a, peak, dec); o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(out || master); o.start(T); o.stop(T + a + dec + 0.05); return o; }
     return {
+      ac: ac, out: comp,
       // thousands of small wings
       wings: function (t, dur) {
         var T = at(t), g = ac.createGain(), am = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
@@ -1460,7 +1463,7 @@ void main(){
     if (gone) this.crowd = this.crowd.filter(function (L) { return !L.gone; });
   };
 
-  // the letter at its party size, with a white rim like a sticker, and where its face, hands and hips are
+  // the letter at its party size, with a white rim like a sticker
   Party.prototype.dress = function (G) {
     var L = G.L, dpr = this.dpr, m = d.createElement('canvas').getContext('2d'); m.font = L.st.font; pen(m, { rtl: RTL.test(L.disp) });
     var t = m.measureText(L.disp), a = t.actualBoundingBoxAscent, b = t.actualBoundingBoxDescent, l = t.actualBoundingBoxLeft, r = t.actualBoundingBoxRight, h = Math.max(1, a + b), wd = Math.max(1, l + r);
@@ -1476,7 +1479,11 @@ void main(){
       if (!n) { x.strokeStyle = G.rim; x.lineWidth = rim * 2; x.lineJoin = 'round'; x.strokeText(L.disp, ox, oy); }
       x.fillStyle = G.ink; x.fillText(L.disp, ox, oy);
     });
-    var D = c2.getContext('2d').getImageData(0, 0, c2.width, c2.height).data, CW = c2.width, P = p * dpr, HH = G.H * dpr;
+    G.cv = c; G.pad = p; this.limbs(G, c2);
+  };
+  // where its face, hands and hips are; c2: the bare letter, dark on glass
+  Party.prototype.limbs = function (G, c2) {
+    var dpr = this.dpr, D = c2.getContext('2d').getImageData(0, 0, c2.width, c2.height).data, CW = c2.width, P = G.pad * dpr, HH = G.H * dpr;
     function row(f0, f1) {                                               // ink between two heights, 0 = top: centre, left, right
       var sum = 0, sx = 0, lo = 1e9, hi = -1e9;
       for (var y = Math.round(P + f0 * HH); y <= P + f1 * HH; y += 2) for (var x = 0; x < CW; x += 2) if (D[(y * CW + x) * 4 + 3] > 120) { sum++; sx += x; if (x < lo) lo = x; if (x > hi) hi = x; }
@@ -1486,7 +1493,6 @@ void main(){
     var mid = [0, -G.W / G.H / 2, G.W / G.H / 2], e = row(0.18, 0.46) || mid, s = row(0.48, 0.62) || mid, f = row(0.90, 1) || mid, half = Math.max(0.09, (f[2] - f[1]) / 2 * 0.62), fc = (f[1] + f[2]) / 2, top = 0;
     var X = Math.round((e[0] + G.W / G.H / 2) * HH + P); while (top < HH * 0.5 && !(D[(Math.round(P + top) * CW + X) * 4 + 3] > 120)) top += 2;
     G.f = { x: e[0], sl: s[1] + 0.03, sr: s[2] - 0.03, hl: fc - Math.min(half, 0.3), hr: fc + Math.min(half, 0.3), top: top >= HH * 0.5 ? 0 : top / HH };
-    G.cv = c; G.pad = p;
   };
 
   // a cloth banner with the greeting
@@ -1548,7 +1554,7 @@ void main(){
 
   // one guest. S: X, Y ground point; k scale; w how far arms and legs are out; eyes 0..1; look; big; shout; hat 0..1; t
   function drawGuest(x, G, q, S) {
-    var H = G.H * S.k, f = G.f, w1 = S.w, lw = 0.075 * H, rim = 0.055 * H * w1;
+    var H = G.H * S.k, f = G.f, w1 = S.w, lw = 0.075 * H, rim = (G.line || 0.055) * H * w1;
     x.save(); x.translate(S.X, S.Y);
     if (w1 > 0.01) {                                                     // shadow
       x.globalAlpha = 0.22 * w1 * clamp(1 - (S.air || 0) / (2.2 * H) - q.lift * 0.7, 0.15, 1); x.fillStyle = '#120a33'; x.beginPath(); x.ellipse(q.dx * H * 0.5, S.air || 0, (0.42 + 0.2 * G.W / G.H) * H, 0.10 * H, 0, 0, 7); x.fill(); x.globalAlpha = 1;
@@ -1705,16 +1711,16 @@ void main(){
     if (tp > this.go + 0.75 + BEAT * 4) this.confetti(x, tp - this.go - 0.75 - BEAT * 4, t - rt);
     over.forEach(function (O) { drawGuest(x, O[0], O[1], O[2]); });
 
+    if (t > B && t < rt) for (i = 0; i < order.length; i++) {            // !
+      G = order[i]; if (i % 2 && !G.photo || G === late || B < this.go + G.out + 0.3) continue; s = this.at(G, B); var pop = back((t - B - 0.02 - G.r * 0.1) / 0.14), h = G.H * s.k;
+      if (pop > 0.05 && G.move !== 6) { x.fillStyle = '#ff2d55'; x.strokeStyle = '#fff'; x.lineWidth = 0.09 * h; x.lineJoin = 'round'; x.font = '900 ' + (G.photo ? 0.40 : 0.62) * h * pop + 'px system-ui,sans-serif'; pen(x, {}); x.strokeText('!', s.X - 0.1 * h, s.Y - s.air - h * 2.0); x.fillText('!', s.X - 0.1 * h, s.Y - s.air - h * 2.0); }
+    }
     /* what they say */
     if (late) {
       var hp = { x: late.hx, y: late.hy - late.H * late.home };
       this.bubble(x, this.say[0], hp.x, hp.y, t - 0.55, this.go - 0.12 - t);
       this.bubble(x, this.say[1], hp.x, hp.y, t - this.go, this.go + 0.95 + late.out * 0 - t);
       if (t > B && B > this.go + 0.8) { var pp = this.at(late, B); this.bubble(x, this.say[2], pp.X, pp.Y - pp.air - late.H * 1.7 * pp.k, t - B - 0.18, rt + 0.15 - t); var hm = rt + late.back + 0.24 + late.run; this.bubble(x, this.say[3], hp.x, hp.y, t - hm - 0.42, hm + 1.12 - t); }
-    }
-    if (t > B && t < rt) for (i = 0; i < order.length; i += 2) {         // !
-      G = order[i]; if (G === late || B < this.go + G.out + 0.3) continue; s = this.at(G, B); var pop = back((t - B - 0.02 - G.r * 0.1) / 0.14), h = G.H * s.k;
-      if (pop > 0.05 && G.move !== 6) { x.fillStyle = '#ff2d55'; x.strokeStyle = '#fff'; x.lineWidth = 0.09 * h; x.lineJoin = 'round'; x.font = '900 ' + 0.62 * h * pop + 'px system-ui,sans-serif'; pen(x, {}); x.strokeText('!', s.X - 0.1 * h, s.Y - s.air - h * 2.0); x.fillText('!', s.X - 0.1 * h, s.Y - s.air - h * 2.0); }
     }
     if (!this.mounted) this.mount();
   };
