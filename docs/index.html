@@ -104,6 +104,7 @@
   .steps b { color: var(--ink); }
 
   video { width: 100%; border-radius: 12px; background: #070b20; display: block; }
+  video + video { margin-top: 16px; }
   footer { padding: 40px 0 60px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px 26px; }
   footer b { color: var(--ink-2); }
   @media (max-width: 640px) { .hero { padding-top: 34px; } h2 { font-size: 35px; } .lead { font-size: 18px; } nav { gap: 14px; } nav a:first-child, nav a:nth-child(2) { display: none; } }
@@ -223,7 +224,8 @@ LetterFlock.<span class="a">play</span>({
   <section id="demo">
     <h2 data-i="demoh">On real pages</h2>
     <p data-i="demop">We injected the script into a few public pages on our own machine to see how it looks with real typography.</p>
-    <video src="media/letterflock-sites.mp4" poster="media/letterflock-sites.jpg" controls muted playsinline preload="none"></video>
+    <video src="media/letterflock-party.mp4" poster="media/letterflock-party.jpg" controls playsinline preload="none"></video>
+    <video src="media/letterflock-sites.mp4" poster="media/letterflock-sites.jpg" controls playsinline preload="none"></video>
     <p class="muted" style="margin-top:10px" data-i="demon">Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia, MDN or React.</p>
   </section>
 
