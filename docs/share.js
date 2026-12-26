@@ -60,6 +60,19 @@
     try { fetch(u, { mode: 'no-cors', credentials: 'omit', keepalive: true, cache: 'no-store' }).catch(function () {}); } catch (e) { new Image().src = u; }
   }
 
+  /* ---- a visible total once there is something to show; the number comes from the daily totals above */
+  var SHOWS = { en: 'Shows so far: {n}', zh: '已上演 {n} 场', es: 'Funciones hasta ahora: {n}', hi: 'अब तक के शो: {n}', ar: 'عدد العروض حتى الآن: {n}', pt: 'Shows até agora: {n}', fr: 'Spectacles joués : {n}', de: 'Bisher gespielt: {n}', ja: 'これまでの上演回数：{n}', ru: 'Уже сыграли: {n}', uk: 'Уже зіграли: {n}' }, total = null;
+  function shows(el, l) {
+    var draw = function () {
+      var n = total && total[page] && total[page].shows || 0; el.hidden = !(n >= 100); if (el.hidden) return;
+      var f = n; try { f = n.toLocaleString(l); } catch (e) {} el.textContent = (SHOWS[l] || SHOWS.en).replace('{n}', f);
+    };
+    if (total) return draw();
+    el.hidden = true; if (location.hostname !== HOST) return;
+    var s = document.createElement('script'); s.async = true; s.src = 'https://agentgid.com/app/api/lf-count.js';
+    s.onload = function () { total = window.LF_COUNT || {}; draw(); }; document.head.appendChild(s);
+  }
+
   function copy(t) {
     var by = function () { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); };
     return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).catch(by) : Promise.resolve(by());
@@ -89,6 +102,6 @@
   }
 
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="https://x.com/' + X + '"]'); if (a) count('follow'); });
-  window.LFShare = { site: SITE, query: query, text: function (l) { return TEXT[l] || TEXT.en; }, row: row, count: count, icon: icon, copy: copy };
+  window.LFShare = { site: SITE, query: query, text: function (l) { return TEXT[l] || TEXT.en; }, row: row, count: count, shows: shows, icon: icon, copy: copy };
   count('visit');
 })();

@@ -115,6 +115,7 @@
   th { color: var(--ink); font-weight: 650; }
   td code, p code, li code { font: 14px/1 var(--mono); color: #6a2f8c; }
 
+  .shows { font-weight: 700; margin: 10px 0 0; }
   .steps { counter-reset: s; list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px 40px; }
   .steps li { counter-increment: s; padding-inline-start: 46px; position: relative; }
   .steps li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: -.12em; font: italic 900 38px/1 var(--display); color: var(--rose); }
@@ -150,6 +151,7 @@
     </div>
     <div class="send"><b data-s="send"></b><div id="row"></div></div>
     <p class="hint" data-s="note"></p>
+    <p class="shows" id="shows" hidden></p>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
     <p class="hint"><span data-i="phint"><b>Party:</b> let go of the mouse and wait. Move it, and they all run back to their places.</span> <span data-s="idle"></span></p>
     <p class="hint" data-i="hint">Use <code>|</code> for a new line. Press <code>Esc</code> or click anywhere to land them early.</p>
@@ -304,7 +306,7 @@ LetterFlock.<span class="a">play</span>({
     msg.setAttribute('aria-label', T.msg); $('#bm').title = T.bmt; msg.dir = 'auto';
     if (untouched) msg.value = greeting();
     all('#langs button').forEach(function (b) { b.setAttribute('aria-pressed', b.lang === lang ? 'true' : 'false'); });
-    var S = LFShare.text(lang); all('[data-s]').forEach(function (e) { var k = e.getAttribute('data-s'); if (S[k]) e.textContent = S[k]; });
+    LFShare.shows($('#shows'), lang); var S = LFShare.text(lang); all('[data-s]').forEach(function (e) { var k = e.getAttribute('data-s'); if (S[k]) e.textContent = S[k]; });
     $('#shut').setAttribute('aria-label', S.close); $('#msg2').setAttribute('aria-label', T.msg); $('#msg2').value = msg.value;
     LFShare.row($('#row'), lang, share); LFShare.row($('#row2'), lang, share);
   }
