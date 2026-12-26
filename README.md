@@ -8,7 +8,7 @@
 
 **Send one to a friend:** type a name on the [demo page](https://agentgid.github.io/letterflock/), copy the link, and the letters of the page write it for whoever opens it.
 
-One script tag · no dependencies · two shows · 11 languages · 51 KB gzipped · MIT
+One script tag · no dependencies · two shows · 11 languages · 53 KB gzipped · MIT
 
 [**Live demo**](https://agentgid.github.io/letterflock/) · [Try it on any site](https://agentgid.github.io/letterflock/#bookmarklet) · [Add it to your site](#quick-start) · [@agentgid on X](https://x.com/agentgid)
 
