@@ -6,9 +6,11 @@
 
 <img src="media/github.webp" width="800" alt="Dusk falls over a GitHub page, its letters fly up and fold like a murmuration, write Happy New Year 2027 in gold, burst into fireworks and land back in place">
 
+**Send one to a friend:** type a name on the [demo page](https://agentgid.github.io/letterflock/), copy the link, and the letters of the page write it for whoever opens it.
+
 One script tag · no dependencies · two shows · 11 languages · 51 KB gzipped · MIT
 
-[**Live demo**](https://agentgid.github.io/letterflock/) · [Try it on any site](https://agentgid.github.io/letterflock/#bookmarklet) · [Add it to your site](#quick-start)
+[**Live demo**](https://agentgid.github.io/letterflock/) · [Try it on any site](https://agentgid.github.io/letterflock/#bookmarklet) · [Add it to your site](#quick-start) · [@agentgid on X](https://x.com/agentgid)
 
 </div>
 
@@ -16,7 +18,7 @@ One script tag · no dependencies · two shows · 11 languages · 51 KB gzipped 
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-ppfS4WgZYc6qFXVxcDF1uBhqAgkfnTzU8j8SelpXnwe6Pqrow6QgBdqwRHyVf57N" crossorigin="anonymous"
+        integrity="sha384-U5+geL0mN32do7VBFR6U4B51POcd/X0BjFMEaHjr0iqiYh0QxZtcAQ1aHTzFtHTs" crossorigin="anonymous"
         defer data-when="midnight" data-until="2027-01-10"></script>
 ```
 
@@ -26,7 +28,7 @@ Want it right now? Use `data-when="click"` and give any element a message:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-ppfS4WgZYc6qFXVxcDF1uBhqAgkfnTzU8j8SelpXnwe6Pqrow6QgBdqwRHyVf57N" crossorigin="anonymous" defer data-when="click"></script>
+        integrity="sha384-U5+geL0mN32do7VBFR6U4B51POcd/X0BjFMEaHjr0iqiYh0QxZtcAQ1aHTzFtHTs" crossorigin="anonymous" defer data-when="click"></script>
 
 <button data-letterflock="Happy New Year|2027">🎆 Celebrate</button>
 ```
@@ -39,7 +41,7 @@ There is a second show. While nobody is looking, the letters open their eyes, gr
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/agentgid/letterflock@1.0.0/dist/letterflock.min.js"
-        integrity="sha384-ppfS4WgZYc6qFXVxcDF1uBhqAgkfnTzU8j8SelpXnwe6Pqrow6QgBdqwRHyVf57N" crossorigin="anonymous"
+        integrity="sha384-U5+geL0mN32do7VBFR6U4B51POcd/X0BjFMEaHjr0iqiYh0QxZtcAQ1aHTzFtHTs" crossorigin="anonymous"
         defer data-show="party" data-when="idle" data-idle="20"></script>
 ```
 
@@ -93,7 +95,7 @@ We injected the script into a few public pages on our own machine. Every letter 
 
 <img src="media/sites.webp" width="800" alt="LetterFlock on Hacker News, Wikipedia and MDN">
 
-<sub>Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia, MDN or React.</sub>
+<sub>Recorded locally for this demo. Not affiliated with GitHub, Hacker News, Wikipedia or MDN.</sub>
 
 ## Triggers
 
@@ -215,6 +217,7 @@ node scripts/record.mjs https://example.com example.mp4 --text "Happy New Year|2
 ## Good to know
 
 - The work of setting up the show is cut into slices of a few milliseconds, so scrolling and animations on the page keep running until it starts.
+- The library sends nothing anywhere. The only file it may load is a small font from its own folder, when a message needs one. (The demo pages count visits and clicks, without cookies.)
 - Your text nodes are never modified. During the show LetterFlock adds one `<canvas>`, one `<style>` and the credit link, and removes all three at the end.
 - Visitors with `prefers-reduced-motion` get a calm fade-in of the message instead of the flight. Browsers without the Highlight API or WebGL2, and pages with almost no text, get the same calm version.
 - If a graphics card can't keep up, the show draws fewer pixels in mid-air and goes back to full resolution for the landing.
@@ -238,4 +241,4 @@ The code is MIT. The lettering fonts are renamed subsets under the [SIL Open Fon
 
 Profile Party writes its MP4 files with [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) by Vanilagy ([MIT](apps/profile-party/mp4-muxer.LICENSE)). Its voices, songs and sounds were made with ElevenLabs, the demo photos with an image model.
 
-Made by [AgentGid](https://agentgid.com).
+Made by [AgentGid](https://agentgid.com). New things like this one: [@agentgid on X](https://x.com/agentgid).

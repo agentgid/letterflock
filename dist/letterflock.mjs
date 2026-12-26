@@ -10,7 +10,7 @@ const factory = function (w) {
   var d = w && w.document;
   var currentScript = d && d.currentScript;        // captured while this file executes
   var HL = 'letterflock-hide';
-  var HOME = 'https://github.com/agentgid/letterflock';
+  var HOME = 'https://agentgid.github.io/letterflock/?via=credit';
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, TEMPLATE: 1,
     IFRAME: 1, CANVAS: 1, VIDEO: 1, AUDIO: 1, svg: 1, SVG: 1, MATH: 1, math: 1, OBJECT: 1, EMBED: 1 };
 
